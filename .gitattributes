@@ -4,4 +4,7 @@
 *.usdz binary
 *.png binary
 *.gif binary
+*.jar binary
+*.bat text eol=crlf
+gradlew text eol=lf
 viewer/three/** linguist-vendored
