@@ -1,0 +1,2 @@
+const v=require('gltf-validator'),fs=require('fs');const f=process.argv[2];
+v.validateBytes(new Uint8Array(fs.readFileSync(f)),{maxIssues:40}).then(r=>{const i=r.issues;console.log(f.split('/').pop(),'errors',i.numErrors,'warnings',i.numWarnings,'infos',i.numInfos,'hints',i.numHints);const c={};i.messages.forEach(m=>{const k=m.severity+' '+m.code;(c[k]=c[k]||[]).push(m.pointer+' '+m.message)});for(const k in c)console.log(' ',k,c[k].length,c[k][0]);console.log(JSON.stringify(r.info,null,0).slice(0,900))});
