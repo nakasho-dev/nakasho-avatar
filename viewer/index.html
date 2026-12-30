@@ -1,0 +1,1082 @@
+<!DOCTYPE html>
+<html lang="ja" data-models="../models/">
+<head>
+<meta charset="utf-8">
+<title>卒業帽のねずみ 3D</title>
+<meta name="description" content="卒業帽をかぶった白いねずみのキャラクターを、立体のまま動かして見られるページです。指やマウスで回したり近づけたりしながら、歩く、手をふる、おどる、すわるなどの動きと、にっこりやしょんぼりなどの表情を選べます。頭や腕、しっぽの向きを変えてポーズもつけられます。スマホ、パソコン、Unity、Unreal Engineで使える立体データも保存できます。">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&display=swap">
+<style>
+  /* 色は設定資料の紙、墨の線、オレンジの筆あとから取っている。明るい表示でも暗い表示でも同じ。 */
+  :root {
+    --paper: #dfb97f;
+    --paper-light: #ecd0a0;
+    --ink: #17110c;
+    --ink-soft: #4a3220;
+    --guide: #9b7343;
+    --fur: #fffdf8;
+    --orange: #f28a30;
+    --font: "Zen Maru Gothic", "Hiragino Maru Gothic ProN", "BIZ UDPGothic", "Yu Gothic", "Noto Sans JP", sans-serif;
+
+    /* 紙の繊維とざらつき */
+    --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='640' height='640'%3E%3Cfilter id='a' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.32 .4' numOctaves='3' seed='4' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .4 0 0 0 0 .23 0 0 0 0 .06 0 0 0 1.1 -.48'/%3E%3C/filter%3E%3Cfilter id='b' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.016 .022' numOctaves='3' seed='9' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .55 0 0 0 0 .33 0 0 0 0 .1 0 0 0 .8 -.3'/%3E%3C/filter%3E%3Crect width='640' height='640' filter='url(%23b)' opacity='.5'/%3E%3Crect width='640' height='640' filter='url(%23a)' opacity='.5'/%3E%3Cg fill='none' stroke='%23945f2b' stroke-linecap='round' stroke-width='1.2' opacity='.5'%3E%3Cpath d='M86 118q8-4 15 1M431 64l6 4M548 297q-3 8 2 13M214 351l5-3M352 492q9 3 14-2M118 566l3 5M603 541q6-5 12-3'/%3E%3C/g%3E%3C/svg%3E");
+
+    /* 背中のもようと同じ、ぎざぎざの筆あと */
+    --scribble: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 44' preserveAspectRatio='none'%3E%3Cg fill='none' stroke='%23f28a30' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 30L20 11L19 34L36 8L34 37L52 7L50 37L68 7L67 37L85 7L83 36L101 9L99 34L113 14' stroke-width='10'/%3E%3Cpath d='M12 17L108 15M9 23L111 21M14 30L109 28' stroke-width='8'/%3E%3C/g%3E%3C/svg%3E");
+    --stroke: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 14' preserveAspectRatio='none'%3E%3Cg fill='none' stroke='%23f28a30' stroke-linecap='round'%3E%3Cpath d='M5 8Q48 1 95 6' stroke-width='5'/%3E%3Cpath d='M14 11Q55 6 86 10' stroke-width='3'/%3E%3C/g%3E%3C/svg%3E");
+  }
+
+  * { box-sizing: border-box; }
+  html { background: var(--paper); -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    color-scheme: light;
+    color: var(--ink);
+    background: var(--paper) var(--grain);
+    font: 500 16px/1.7 var(--font);
+  }
+  h1, h2, h3, p, dl, dd, fieldset { margin: 0; padding: 0; border: 0; }
+  [hidden] { display: none !important; }
+
+  .top { padding: 10px 16px 0; }
+  h1 { font-size: 20px; font-weight: 900; line-height: 1.4; }
+  .hint { font-size: 13px; line-height: 1.5; color: var(--ink-soft); }
+  .hint .mouse { display: none; }
+  @media (hover: hover) and (pointer: fine) {
+    .hint .mouse { display: inline; }
+    .hint .touch { display: none; }
+  }
+
+  /* 舞台 */
+  .stage-wrap {
+    position: sticky;
+    top: -58px;            /* 下へ進むと題名だけ流れ、ねずみは残る */
+    z-index: 2;
+    background: var(--paper) var(--grain);
+  }
+  .stage-wrap::after {        /* 下のボタンが、紙の下へすっと入るように */
+    content: ""; position: absolute; left: 0; right: 0; top: 100%; height: 12px;
+    background: linear-gradient(var(--paper), rgb(223 185 127 / 0));
+    pointer-events: none;
+  }
+  .stage { position: relative; height: 44svh; min-height: 250px; overflow: hidden; }
+  .stage canvas {
+    position: absolute; inset: 0;
+    width: 100%; height: 100%;
+    display: block;
+    touch-action: none;
+    cursor: grab;
+    -webkit-mask-image: linear-gradient(transparent, #000 18px, #000 calc(100% - 18px), transparent);
+    mask-image: linear-gradient(transparent, #000 18px, #000 calc(100% - 18px), transparent);
+    -webkit-user-select: none; user-select: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .stage canvas.grabbing { cursor: grabbing; }
+  .stage canvas:focus-visible { outline: 3px solid var(--ink); outline-offset: -5px; border-radius: 12px; }
+
+  /* 資料と同じ、頭から足もとまでの高さをそろえる線 */
+  .guides i {
+    position: absolute; left: 4%; right: 4%; top: 0;
+    border-top: 1.5px solid var(--guide);
+    opacity: .6;
+    visibility: hidden;
+  }
+  .guides i.dash { border-top-style: dashed; }
+
+  .loading {
+    position: absolute; inset: 0;
+    display: grid; place-content: center; justify-items: center; gap: 8px;
+    padding: 24px;
+    text-align: center;
+    pointer-events: none;
+  }
+  .loading p { max-width: 24em; background: var(--paper); border-radius: 8px; }
+  .loading .bytes { font-size: 14px; min-height: 1.7em; font-variant-numeric: tabular-nums; }
+  .bar { width: 200px; height: 14px; border-bottom: 1.5px solid var(--guide); }
+  .bar span { display: block; height: 100%; width: 0; background: var(--stroke) 0 / 200px 100% no-repeat; }
+
+  .playpause { position: absolute; right: 12px; bottom: 8px; }
+  .playpause svg { width: 16px; height: 16px; flex: none; }
+  .playpause .i-play, .playpause.paused .i-pause { display: none; }
+  .playpause.paused .i-play { display: block; }
+
+  /* ボタン：白い毛と墨の線。選んだものに筆あとがつく */
+  button {
+    font: 700 16px/1.25 var(--font);
+    color: var(--ink);
+    min-height: 44px;
+    padding: 6px 10px;
+    border: 2px solid var(--ink);
+    border-radius: 15px 19px 14px 18px / 17px 14px 19px 15px;
+    background: var(--fur);
+    cursor: pointer;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+  button:nth-of-type(3n+2) { border-radius: 18px 14px 19px 15px / 14px 18px 15px 19px; }
+  button:nth-of-type(3n) { border-radius: 14px 18px 16px 20px / 19px 15px 17px 14px; }
+  button:focus-visible, input:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+  @media (hover: hover) { button:hover:not(:disabled) { background-color: #ffeed3; } }
+  .grid button { font-size: clamp(14px, 4.1vw, 16px); padding: 6px 4px; }
+  button:active:not(:disabled) { transform: translateY(1px); }
+  button[aria-pressed="true"] { background: var(--fur) var(--scribble) center / calc(100% - 8px) calc(100% - 6px) no-repeat; }
+  button.next { background: var(--fur) var(--stroke) center bottom 3px / 70% 9px no-repeat; }
+  button:disabled { background: transparent; border-style: dashed; border-color: var(--ink-soft); color: var(--ink-soft); cursor: default; }
+  .playpause { display: flex; align-items: center; gap: 8px; padding: 6px 16px 6px 13px; }
+  .playpause.paused { background: var(--fur) var(--scribble) center / calc(100% - 8px) calc(100% - 6px) no-repeat; }
+
+  /* 向き：資料の図の下にある見出しと同じ並び */
+  .views { display: grid; grid-template-columns: repeat(5, 1fr); padding: 0 8px; }
+  .views button {
+    padding: 4px 0 8px;
+    border: 0; border-radius: 10px;
+    background: none;
+    white-space: nowrap;
+  }
+  .views button[aria-pressed="true"] { background: var(--stroke) center bottom 4px / min(76%, 76px) 11px no-repeat; }
+
+  /* 操作 */
+  .controls { padding: 6px 16px 0; }
+  section { padding-bottom: 28px; }
+  .head { display: flex; align-items: center; gap: 12px; min-height: 48px; }
+  h2 { font-size: 18px; font-weight: 900; line-height: 1.4; white-space: nowrap; }
+  .head::after { content: ""; flex: 1; border-top: 1.5px solid var(--guide); opacity: .7; order: 1; }
+  .head > :not(h2) { order: 2; }
+  .speed { display: flex; }
+  .speed button { font-size: 14px; padding: 6px 9px; border: 0; background: none; }
+  .speed button[aria-pressed="true"] { background: var(--stroke) center bottom 5px / 84% 10px no-repeat; }
+  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .faces { grid-template-columns: repeat(2, 1fr); }
+  .grid button { padding: 6px 2px; }
+  .mouth { display: flex; align-items: center; gap: 8px; margin-top: 12px; }
+  .mouth span { font-weight: 700; margin-right: 4px; }
+  .mouth button { flex: 1; padding: 6px 0; min-width: 44px; }
+
+  .slider { display: grid; grid-template-columns: 8.2em 1fr; align-items: center; gap: 10px; }
+  .slider label { font-weight: 700; }
+  input[type="range"] {
+    --from: 50%; --to: 50%;
+    -webkit-appearance: none; appearance: none;
+    width: 100%; height: 44px; margin: 0;
+    background: none;
+    cursor: pointer;
+    border-radius: 12px;
+    touch-action: pan-y;
+  }
+  input[type="range"]::-webkit-slider-runnable-track {
+    height: 8px; border-radius: 5px;
+    background: linear-gradient(90deg, var(--ink) var(--from), var(--orange) var(--from) var(--to), var(--ink) var(--to)) center / 100% 8px no-repeat;
+    box-shadow: inset 0 0 0 2px var(--ink);
+  }
+  input[type="range"]::-moz-range-track {
+    height: 8px; border-radius: 5px;
+    background: linear-gradient(90deg, var(--ink) var(--from), var(--orange) var(--from) var(--to), var(--ink) var(--to));
+    box-shadow: inset 0 0 0 2px var(--ink);
+  }
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 26px; height: 26px; margin-top: -9px;
+    border: 2px solid var(--ink); border-radius: 50% 46% 52% 48%;
+    background: var(--fur);
+  }
+  input[type="range"]::-moz-range-thumb {
+    width: 22px; height: 22px;
+    border: 2px solid var(--ink); border-radius: 50% 46% 52% 48%;
+    background: var(--fur);
+  }
+
+  /* ファイル */
+  .files { max-width: 1240px; margin: 0 auto; padding: 0 16px 48px; }
+  .files dl > div { padding: 12px 0; border-bottom: 1.5px dashed rgb(155 115 67 / .7); }
+  .files dl > div:last-child { border-bottom: 0; }
+  dt { font-weight: 900; }
+  .save { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+  .save button { padding: 6px 16px; }
+  .note { min-height: 1.7em; margin-top: 4px; font-weight: 700; }
+
+  @media (min-width: 600px) {
+    .top { padding: 16px 28px 0; }
+    .controls { padding: 8px 28px 0; }
+    .files { padding: 0 28px 56px; }
+    h1 { font-size: 22px; }
+    .stage { height: 50svh; }
+    .grid { grid-template-columns: repeat(4, 1fr); }
+    .faces { grid-template-columns: repeat(4, 1fr); }
+    .views { padding: 0 20px; }
+    .sliders { display: grid; grid-template-columns: 1fr 1fr; column-gap: 32px; }
+    .files dl { display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px; }
+    .files dl > div { border: 0; }
+  }
+
+  /* 横に並べる：広い画面と、横に持ったスマホ */
+  @media (min-width: 960px), (min-width: 640px) and (max-height: 520px) {
+    .work { display: grid; grid-template-columns: minmax(0, 1fr) minmax(300px, 400px); align-items: start; max-width: 1480px; margin: 0 auto; }
+    .stage-wrap::after { display: none; }
+    .stage-wrap { top: 0; height: 100svh; display: flex; flex-direction: column; }
+    .stage { flex: 1; height: auto; min-height: 0; }
+    .views { padding-bottom: 8px; width: 100%; max-width: 720px; margin: 0 auto; }
+    .controls { padding: 16px 28px 0 8px; }
+    .grid { grid-template-columns: repeat(3, 1fr); }
+    .faces { grid-template-columns: repeat(2, 1fr); }
+    .sliders { display: block; }
+  }
+  @media (min-width: 960px) {
+    .views button { font-size: 18px; }
+  }
+</style>
+<!-- three.js 0.187.0, MIT License, Copyright three.js authors, https://threejs.org -->
+<script type="importmap">
+{
+  "imports": {
+    "three": "./three/three.module.js",
+    "three/addons/": "./three/addons/"
+  }
+}
+</script>
+</head>
+<body>
+<main class="work">
+  <div class="stage-wrap">
+    <header class="top">
+      <h1>卒業帽のねずみ</h1>
+      <p class="hint"><span class="touch">なぞって回す、つまんで拡大、2回たたくと元の位置</span><span class="mouse">ドラッグで回す、ホイールで拡大、ダブルクリックで元の位置</span></p>
+    </header>
+    <div class="stage" id="stage">
+      <div class="guides" id="guides" aria-hidden="true"></div>
+      <canvas id="canvas" tabindex="0" role="group" aria-label="卒業帽をかぶった白いねずみの立体。矢印キーで回す、プラスとマイナスで拡大と縮小、0で元の位置。"></canvas>
+      <div class="loading" id="loading" role="status">
+        <p id="loadText">ねずみを読みこんでいます</p>
+        <div class="bar" id="bar"><span id="barFill"></span></div>
+        <p class="bytes" id="bytes"></p>
+      </div>
+      <button type="button" class="playpause" id="playpause" hidden>
+        <svg class="i-pause" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2v12M12 2v12" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></svg>
+        <svg class="i-play" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5v11l9-5.5z" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
+        <span id="playLabel">止める</span>
+      </button>
+    </div>
+    <div class="views" id="views" role="group" aria-label="見る向き">
+      <button type="button" data-view="0">正面</button>
+      <button type="button" data-view="32">斜め前</button>
+      <button type="button" data-view="90">真横</button>
+      <button type="button" data-view="146">斜め後ろ</button>
+      <button type="button" data-view="180">背面</button>
+    </div>
+  </div>
+
+  <div class="controls">
+    <section aria-labelledby="h-move">
+      <div class="head">
+        <h2 id="h-move">動き</h2>
+        <div class="speed" id="speed" role="group" aria-label="動きの速さ">
+          <button type="button" data-speed="0.5" aria-pressed="false">ゆっくり</button>
+          <button type="button" data-speed="1" aria-pressed="true">ふつう</button>
+          <button type="button" data-speed="1.6" aria-pressed="false">はやい</button>
+        </div>
+      </div>
+      <div class="grid" id="motions"></div>
+    </section>
+
+    <section aria-labelledby="h-face" id="faceSection" hidden>
+      <div class="head"><h2 id="h-face">表情</h2></div>
+      <div class="grid faces" id="faces"></div>
+      <div class="mouth" id="mouth" role="group" aria-labelledby="mouthLabel"><span id="mouthLabel">口の形</span></div>
+    </section>
+
+    <section aria-labelledby="h-pose" id="poseSection" hidden>
+      <div class="head"><h2 id="h-pose">ポーズをつける</h2><button type="button" id="poseReset">元に戻す</button></div>
+      <div class="sliders" id="sliders"></div>
+    </section>
+  </div>
+</main>
+
+<section class="files" aria-labelledby="h-files">
+  <div class="head"><h2 id="h-files">どのファイルを使うか</h2></div>
+  <dl>
+    <div>
+      <dt>Android、Windows、Web</dt>
+      <dd>GLBファイル。動きと表情がすべて入っています。
+        <div class="save"><button type="button" data-file="graduate-mouse.glb">GLBを保存</button></div></dd>
+    </div>
+    <div>
+      <dt>iPhone、iPad</dt>
+      <dd>USDZファイル。開くだけで立体で見られます。アプリに組みこむときは、12の動きが順に入った「全部の動き」を使います。
+        <div class="save">
+          <button type="button" data-file="graduate-mouse-idle.usdz">待機</button>
+          <button type="button" data-file="graduate-mouse-walk.usdz">歩く</button>
+          <button type="button" data-file="graduate-mouse-wave.usdz">手をふる</button>
+          <button type="button" data-file="graduate-mouse-dance.usdz">おどる</button>
+          <button type="button" data-file="graduate-mouse-all.usdz">全部の動き</button>
+        </div></dd>
+    </div>
+    <div>
+      <dt>Unity、Unreal Engine</dt>
+      <dd>FBXファイル。ゲームや映像に組みこむときに使います。色の画像も同じフォルダに置いてください。
+        <div class="save"><button type="button" data-file="graduate-mouse.fbx">FBXを保存</button> <button type="button" data-file="mouse_color.png">色の画像を保存</button></div></dd>
+    </div>
+  </dl>
+  <p class="note" id="saveNote" role="status"></p>
+</section>
+
+<script type="module">
+const $ = (id) => document.getElementById(id);
+const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
+const lerp = (a, b, t) => a + (b - a) * t;
+const DEG = Math.PI / 180;
+const stillPlease = matchMedia('(prefers-reduced-motion: reduce)');
+
+/* ---------- ファイルの保存（3Dの読みこみとは別に動く） ---------- */
+
+const MODELS = document.documentElement.dataset.models || '';   // モデルを置いたフォルダ。書かなければページと同じ場所
+const MODEL_FILE = 'graduate-mouse.glb';
+let modelBytes = null;            // 読みこみ済みのモデル。保存にも使う
+
+async function save(button) {
+  const filename = button.dataset.file;
+  button.disabled = true;
+  try {
+    $('saveNote').textContent = 'ファイルを用意しています。';
+    let data;
+    try {
+      if (filename === MODEL_FILE && modelBytes) {
+        data = new Blob([modelBytes]);
+      } else {
+        const response = await fetch(MODELS + filename);
+        if (!response.ok) throw new Error(response.status);
+        data = await response.blob();
+      }
+    } catch {
+      $('saveNote').textContent = 'ファイルを読みこめませんでした。通信を確かめて、もう一度押してください。';
+      return;
+    }
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(data);
+    link.download = filename;
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(link.href), 60000);
+    $('saveNote').textContent = `${filename} を保存しました。`;
+  } finally {
+    button.disabled = false;
+  }
+}
+for (const button of document.querySelectorAll('[data-file]')) {
+  button.addEventListener('click', () => save(button));
+}
+
+/* ---------- 読みこみ ---------- */
+
+function fail(message) {
+  $('loading').hidden = false;
+  $('bar').hidden = true;
+  $('bytes').hidden = true;
+  $('loadText').textContent = message;
+}
+
+const megabytes = (n) => (n / 1e6).toFixed(1);
+
+async function fetchModel() {
+  const response = await fetch(MODELS + MODEL_FILE);
+  if (!response.ok) throw new Error(`HTTP ${response.status}`);
+  const total = Number(response.headers.get('content-length')) || 0;
+  if (!response.body) return response.arrayBuffer();
+  const reader = response.body.getReader();
+  const chunks = [];
+  let got = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    chunks.push(value);
+    got += value.length;
+    const known = total >= got;     // 圧縮して届くと合計が合わないことがある
+    $('bytes').textContent = known ? `${megabytes(got)} / ${megabytes(total)} MB` : `${megabytes(got)} MB`;
+    $('barFill').style.width = known ? `${(got / total) * 100}%` : '100%';
+  }
+  const all = new Uint8Array(got);
+  let at = 0;
+  for (const chunk of chunks) { all.set(chunk, at); at += chunk.length; }
+  return all.buffer;
+}
+
+async function load() {
+  // モデルとライブラリを同時に取りに行く
+  const model = fetchModel();
+  model.catch(() => {});
+  let THREE, GLTFLoader;
+  try {
+    THREE = await import('three');
+    ({ GLTFLoader } = await import('three/addons/loaders/GLTFLoader.js'));
+  } catch {
+    return fail('表示に必要な部品を読みこめませんでした。通信を確かめて、ページを開きなおしてください。');
+  }
+  try {
+    modelBytes = await model;
+  } catch {
+    return fail('ねずみのデータを読みこめませんでした。通信を確かめて、ページを開きなおしてください。');
+  }
+  let gltf;
+  try {
+    const loader = new GLTFLoader();
+    loader.register((parser) => embeddedTextures(THREE, parser));
+    gltf = await loader.parseAsync(modelBytes, '');
+  } catch (error) {
+    console.error(error);
+    return fail('ねずみのデータを開けませんでした。ページを開きなおしてください。');
+  }
+  try {
+    start(THREE, gltf);
+  } catch (error) {
+    console.error(error);
+    return fail('この端末では立体を表示できませんでした。別のブラウザーで開いてみてください。');
+  }
+  $('loading').hidden = true;
+}
+
+// 絵をファイルの中から直接取り出す。途中でURLを作らないので、制限のきびしい画面でも読める
+function embeddedTextures(THREE, parser) {
+  return {
+    name: 'embedded-textures',
+    async loadTexture(index) {
+      const { json } = parser;
+      const def = json.textures[index];
+      const image = json.images[def.source];
+      if (image?.bufferView === undefined) return parser.loadTextureImage(index, def.source, parser.textureLoader);
+      const bytes = await parser.getDependency('bufferView', image.bufferView);
+      const bitmap = await createImageBitmap(new Blob([bytes], { type: image.mimeType }), { colorSpaceConversion: 'none', premultiplyAlpha: 'none' });
+      const texture = new THREE.Texture(bitmap);
+      texture.flipY = false;
+      texture.minFilter = THREE.LinearMipmapLinearFilter;
+      texture.needsUpdate = true;
+      parser.associations.set(texture, { textures: index });
+      return texture;
+    },
+  };
+}
+
+/* ---------- 動きと表情の一覧 ---------- */
+
+const MOTIONS = [
+  { name: 'Idle', label: '待機', loop: true },
+  { name: 'Walk', label: 'ペタペタ歩く', loop: true },
+  { name: 'Run', label: '走る', loop: true },
+  { name: 'Jump', label: 'ジャンプ' },
+  { name: 'Wave', label: '手をふる' },
+  { name: 'Bow', label: 'おじぎ' },
+  { name: 'Talk', label: '話す', loop: true },
+  { name: 'Dance', label: 'おどる', loop: true },
+  { name: 'HatToss', label: '帽子投げ' },
+  { name: 'SitDown', label: 'すわる' },
+  { name: 'SitIdle', label: 'すわって待機', loop: true },
+  { name: 'StandUp', label: '立ちあがる' },
+];
+const FACES = [
+  { morphs: ['Blink_L', 'Blink_R'], label: 'まばたき', once: true },
+  { morphs: ['Joy'], label: 'にっこり' },
+  { morphs: ['Smile'], label: '笑顔' },
+  { morphs: ['Sad'], label: 'しょんぼり' },
+];
+const VOWELS = [['A', 'あ'], ['I', 'い'], ['U', 'う'], ['E', 'え'], ['O', 'お']];
+
+/* ポーズ：それぞれの骨を、立った姿勢での軸 [x, y, z] のまわりに回す。
+   数字はつまみいっぱいで足す角度（度）。動きの分も足した合計は、その room 倍（書かなければ1.4倍）まで。
+   x は左、y は上、z は前。 */
+const POSES = [
+  { id: 'headTurn', label: '頭を左右に回す', parts: [['Neck', [0, 1, 0], 20], ['Head', [0, 1, 0], 40]] },
+  { id: 'headNod', label: 'うなずく', parts: [['Neck', [1, 0, 0], 8], ['Head', [1, 0, 0], 20]] },
+  { id: 'headTilt', label: '首をかしげる', parts: [['Neck', [0, 0, -1], 8], ['Head', [0, 0, -1], 20]] },
+  { id: 'twist', label: '体をひねる', parts: [['Spine', [0, 1, 0], 16], ['Chest', [0, 1, 0], 20]] },
+  { id: 'lean', label: '体をたおす', parts: [['Spine', [1, 0, 0], 10], ['Chest', [1, 0, 0], 12]] },
+  { id: 'armR', label: '右腕を上げる', arm: 'Right' },
+  { id: 'armL', label: '左腕を上げる', arm: 'Left' },
+  { id: 'ears', label: '耳を動かす', parts: [
+    ['LeftEar', [0, 0, 1], 22], ['LeftEarTip', [0, 0, 1], 12],
+    ['RightEar', [0, 0, -1], 22], ['RightEarTip', [0, 0, -1], 12]] },
+  { id: 'tail', label: 'しっぽをふる', room: 2.6, parts: [
+    ['Tail1', [0, -1, 0], 22], ['Tail2', [0, -1, 0], 18], ['Tail3', [0, 0, -1], 16], ['Tail4', [0, 0, -1], 14], ['Tail5', [0, 0, -1], 12]] },
+];
+
+// 資料の線の高さ（足もと0、帽子の上1）。破線は目とおなか
+const GUIDES = [[1, 0], [0.806, 0], [0.6, 1], [0.459, 0], [0.25, 1], [0, 0]];
+
+const HEIGHT = 0.30;
+const FADE = 0.28;                // 動きをつなぐ秒数
+
+/* ---------- 本体 ---------- */
+
+function start(THREE, gltf) {
+  const canvas = $('canvas');
+  const stage = $('stage');
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+  renderer.toneMapping = THREE.NoToneMapping;
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.setClearColor(0x000000, 0);
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(22, 1, 0.05, 20);
+
+  const model = gltf.scene;
+  scene.add(model);
+  const bones = {};
+  const morphMeshes = [];
+  model.traverse((node) => {
+    if (node.isBone) bones[node.name] = node;
+    if (node.isMesh) {
+      node.frustumCulled = false;
+      if (node.material.map) node.material.map.anisotropy = renderer.capabilities.getMaxAnisotropy();
+      if (node.morphTargetDictionary) morphMeshes.push(node);
+    }
+  });
+  model.updateMatrixWorld(true);
+
+  const shadow = makeShadow(THREE);
+  scene.add(shadow);
+
+  /* ----- 動き ----- */
+  const mixer = new THREE.AnimationMixer(model);
+  const motions = {};
+  for (const info of MOTIONS) {
+    const clip = gltf.animations.find((c) => c.name === info.name);
+    if (!clip) continue;
+    // 1回だけの動きは、途中で押しなおしてもなめらかにつながるよう2つ用意する
+    const actions = (info.loop ? [clip] : [clip, clip.clone()]).map((c) => {
+      const action = mixer.clipAction(c);
+      action.setLoop(info.loop ? THREE.LoopRepeat : THREE.LoopOnce);
+      action.clampWhenFinished = true;
+      action.userWeight = 0;
+      return action;
+    });
+    motions[info.name] = { ...info, clip, actions };
+  }
+  const has = (name) => name in motions;
+  const allActions = Object.values(motions).flatMap((m) => m.actions);
+
+  // 動きが毎回書きかえる値を控えておき、その上にポーズと表情を足す
+  const rawBones = Object.values(bones).map((bone) => ({ bone, q: bone.quaternion.clone() }));
+  const rawOf = Object.fromEntries(rawBones.map((r) => [r.bone.name, r.q]));
+  const restOf = Object.fromEntries(rawBones.map((r) => [r.bone.name, r.q.clone()]));
+  const rawMorphs = morphMeshes.map((mesh) => ({ mesh, v: mesh.morphTargetInfluences.slice() }));
+
+  function remember() {
+    for (const { bone, q } of rawBones) q.copy(bone.quaternion);
+    for (const { mesh, v } of rawMorphs) for (let i = 0; i < v.length; i++) v[i] = mesh.morphTargetInfluences[i];
+  }
+  function advance(dt) {
+    for (const { bone, q } of rawBones) bone.quaternion.copy(q);
+    for (const { mesh, v } of rawMorphs) for (let i = 0; i < v.length; i++) mesh.morphTargetInfluences[i] = v[i];
+    mixer.update(dt);
+    remember();
+  }
+
+  const player = { current: null, action: null, wanted: null, paused: stillPlease.matches, speed: 1 };
+  const framing = measureFraming();
+
+  function begin(name, instantly = false) {
+    const motion = motions[name];
+    let action = motion.actions[0];
+    if (action === player.action && !motion.loop) action = motion.actions[1];
+    if (action !== player.action) {
+      if (action.userWeight === 0 || !motion.loop) action.reset();
+      action.play();
+    }
+    if (instantly) for (const a of allActions) a.userWeight = a === action ? 1 : 0;
+    player.current = name;
+    player.action = action;
+    showMotion();
+  }
+
+  // 選ばれた動きへ。すわっているときは、先に立ちあがる
+  function request(name) {
+    player.wanted = null;
+    const now = player.current;
+    const seated = now === 'SitDown' || now === 'SitIdle';
+    const goal = name === 'SitIdle' ? 'SitDown' : name;
+    if (player.paused) setPaused(false);
+    if (seated) {
+      if (goal === 'SitDown') { showMotion(); return; }
+      if (!has('StandUp')) { begin(name === 'StandUp' ? 'Idle' : name); return; }
+      if (now === 'SitDown') player.wanted = name;      // すわり終えてから立つ
+      else { begin('StandUp'); player.wanted = name === 'StandUp' ? null : name; }
+    } else if (now === 'StandUp') {
+      if (name !== 'StandUp') player.wanted = name;
+    } else {
+      begin(has(goal) ? goal : name);
+    }
+    showMotion();
+  }
+
+  function onFinished(action) {
+    if (action !== player.action) return;
+    if (player.current === 'SitDown') {
+      if (player.wanted) {
+        const next = player.wanted;
+        begin('StandUp');
+        player.wanted = next === 'StandUp' ? null : next;
+        showMotion();
+      } else if (has('SitIdle')) begin('SitIdle');
+    } else {
+      const next = player.wanted === 'SitIdle' && has('SitDown') ? 'SitDown' : player.wanted;
+      player.wanted = null;
+      if (next || has('Idle')) begin(next || 'Idle');
+    }
+  }
+  mixer.addEventListener('finished', (event) => onFinished(event.action));
+
+  function fadeWeights(dt) {
+    let sum = 0;
+    for (const a of allActions) {
+      const step = dt / FADE;
+      a.userWeight = a === player.action ? Math.min(1, a.userWeight + step) : Math.max(0, a.userWeight - step);
+      sum += a.userWeight;
+    }
+    for (const a of allActions) {
+      if (a.userWeight > 0) a.setEffectiveWeight(a.userWeight / sum);
+      else if (a.isScheduled()) a.stop();
+    }
+  }
+
+  // それぞれの動きで、帽子や手足がどこまで届くかを先に測り、画面に入る大きさを決める
+  function measureFraming() {
+    const p = new THREE.Vector3();
+    const capTop = HEIGHT - (bones.Cap ? bones.Cap.getWorldPosition(p).y : HEIGHT);
+    const result = {};
+    for (const [name, { clip, actions }] of Object.entries(motions)) {
+      const action = actions[0];
+      action.reset().play();
+      let top = HEIGHT, side = 0.125;
+      for (let i = 0; i <= 14; i++) {
+        action.time = clip.duration * i / 14 * 0.999;
+        advance(0);
+        model.updateMatrixWorld(true);
+        for (const bone of Object.values(bones)) {
+          bone.getWorldPosition(p);
+          top = Math.max(top, p.y + (bone === bones.Cap ? capTop : 0.012));
+          side = Math.max(side, Math.hypot(p.x, p.z) + (bone === bones.Cap ? 0.06 : 0.015));
+        }
+      }
+      action.stop();
+      remember();
+      result[name] = { top: Math.min(top, 0.7), side: Math.min(side, 0.4) };
+    }
+    return result;
+  }
+
+  /* ----- 表情 ----- */
+  const morphNames = new Set(morphMeshes.flatMap((m) => Object.keys(m.morphTargetDictionary)));
+  const face = {};                // 名前 → { now, goal }
+  for (const name of morphNames) face[name] = { now: 0, goal: 0 };
+  const amount = (name) => (face[name] ? face[name].now : 0);
+  let blinkAt = -1;               // まばたきの進み（秒）。負なら休み
+
+  function stepFace(dt) {
+    let busy = false;
+    const step = stillPlease.matches ? 1 : dt / 0.16;
+    for (const f of Object.values(face)) {
+      f.now = f.goal > f.now ? Math.min(f.goal, f.now + step) : Math.max(f.goal, f.now - step);
+      if (f.now !== f.goal) busy = true;
+    }
+    if (blinkAt >= 0) {
+      blinkAt += dt;
+      const t = blinkAt;
+      const shut = t < 0.09 ? t / 0.09 : t < 0.19 ? 1 : 1 - (t - 0.19) / 0.14;
+      for (const name of ['Blink_L', 'Blink_R']) if (face[name]) face[name].now = clamp(shut, 0, 1);
+      if (t > 0.33) blinkAt = -1;
+      busy = true;
+    }
+    return busy;
+  }
+
+  function applyFace() {
+    const vowel = Math.max(...VOWELS.map(([n]) => amount(n)));
+    const lips = Math.max(vowel, amount('Smile'), amount('Sad'));
+    for (const { mesh, v } of rawMorphs) {
+      for (const [name, i] of Object.entries(mesh.morphTargetDictionary)) {
+        const isVowel = VOWELS.some(([n]) => n === name);
+        let base = v[i], mine = amount(name);
+        if (isVowel) base *= 1 - lips;                                   // 選んだ口の形を動きより優先
+        if (name === 'Smile' || name === 'Sad') { base *= 1 - lips; mine *= 1 - vowel; }
+        if (name.startsWith('Blink')) { base *= 1 - amount('Joy'); mine *= 1 - amount('Joy'); }
+        mesh.morphTargetInfluences[i] = clamp(base + mine, 0, 1);
+      }
+    }
+  }
+
+  /* ----- ポーズ ----- */
+  const pose = Object.fromEntries(POSES.map((p) => [p.id, 0]));       // -1〜1、腕は0〜1
+  const axis = new THREE.Vector3(), dir = new THREE.Vector3(), goalDir = new THREE.Vector3();
+  const turn = new THREE.Quaternion(), away = new THREE.Quaternion(), none = new THREE.Quaternion();
+
+  function applyPose() {
+    for (const { id, parts, arm, room = 1.4 } of POSES) {
+      const value = pose[id];
+      if (!value) continue;
+      if (arm) { raiseArm(arm, value); continue; }
+      for (const [name, about, most] of parts) {
+        const bone = bones[name];
+        if (!bone) continue;
+        axis.fromArray(about);
+        // 動きですでに回っている分を測り、足しても上限をこえないようにする
+        away.copy(rawOf[name]).multiply(turn.copy(restOf[name]).invert());
+        let already = 2 * Math.atan2(away.x * axis.x + away.y * axis.y + away.z * axis.z, away.w);
+        if (already > Math.PI) already -= 2 * Math.PI;
+        if (already < -Math.PI) already += 2 * Math.PI;
+        const max = most * room * DEG;
+        const angle = clamp(value * most * DEG, Math.min(0, -max - already), Math.max(0, max - already));
+        bone.quaternion.premultiply(turn.setFromAxisAngle(axis, angle));
+      }
+    }
+  }
+
+  // いまの腕の向きから「ななめ上」までの間を、つまみの分だけ進める
+  function raiseArm(side, value) {
+    const upper = bones[`${side}UpperArm`], lower = bones[`${side}LowerArm`], hand = bones[`${side}Hand`];
+    if (!upper || !lower) return;
+    goalDir.set(side === 'Left' ? 0.62 : -0.62, 0.76, 0.2).normalize();
+    dir.copy(lower.position).normalize().applyQuaternion(upper.quaternion);
+    turn.setFromUnitVectors(dir, goalDir);
+    upper.quaternion.premultiply(away.copy(none).slerp(turn, value));
+    lower.quaternion.slerp(restOf[lower.name], value * 0.8);
+    if (hand) hand.quaternion.slerp(restOf[hand.name], value * 0.8);
+  }
+
+  /* ----- 見る向き ----- */
+  const START = { az: 32, el: 7, zoom: 1 };
+  const view = { ...START };                 // いまの値（角度は度）
+  const goal = { ...START };
+  const frame = { top: HEIGHT, side: 0.125 };
+  const spin = { az: 0, el: 0 };             // 指を離したあとの勢い
+  let lookY = 0, distance = 1, width = 1, height = 1;
+
+  function stepView(dt) {
+    const instant = stillPlease.matches;
+    if (!pointers.size && (Math.abs(spin.az) > 1 || Math.abs(spin.el) > 1)) {
+      goal.az += spin.az * dt; goal.el = clamp(goal.el + spin.el * dt, -12, 70);
+      const slow = Math.exp(-dt * 5); spin.az *= slow; spin.el *= slow;
+    }
+    let moving = 0;
+    const ease = (from, to, rate) => {
+      const next = instant ? to : lerp(from, to, 1 - Math.exp(-dt * rate));
+      moving = Math.max(moving, Math.abs(to - next) / Math.max(1, Math.abs(to)));
+      return Math.abs(to - next) < 1e-5 ? to : next;
+    };
+    view.az = ease(view.az, goal.az, pointers.size ? 30 : 9);
+    view.el = ease(view.el, goal.el, pointers.size ? 30 : 9);
+    view.zoom = ease(view.zoom, goal.zoom, 14);
+    const wanted = framing[player.current] || frame;
+    frame.top = ease(frame.top, wanted.top, 5);
+    frame.side = ease(frame.side, wanted.side, 5);
+    placeCamera();
+    return moving > 1e-4 || Math.abs(spin.az) > 1;
+  }
+
+  function placeCamera() {
+    const aspect = width / height;
+    const half = Math.tan(camera.fov * DEG / 2);
+    const tall = frame.top * 0.5 + 0.022;
+    distance = Math.max(tall / half, frame.side / (half * aspect)) / view.zoom + 0.06;
+    // 近づくほど顔の高さを見る
+    const near = clamp((view.zoom - 1) / 1.4, 0, 1);
+    lookY = lerp(frame.top * 0.5, 0.185, near);
+    const az = view.az * DEG, el = view.el * DEG;
+    camera.position.set(Math.sin(az) * Math.cos(el) * distance, lookY + Math.sin(el) * distance, Math.cos(az) * Math.cos(el) * distance);
+    camera.lookAt(0, lookY, 0);
+    if (camera.aspect !== aspect) { camera.aspect = aspect; camera.updateProjectionMatrix(); }
+    camera.updateMatrixWorld();
+    placeGuides();
+  }
+
+  const guides = GUIDES.map(([h, dashed]) => {
+    const line = document.createElement('i');
+    if (dashed) line.className = 'dash';
+    $('guides').append(line);
+    return { h, line };
+  });
+  const spot = new THREE.Vector3();
+  function placeGuides() {
+    const fade = 0.6 * clamp(1 - (Math.abs(view.el) - 20) / 25, 0, 1);
+    for (const { h, line } of guides) {
+      spot.set(0, h * HEIGHT, 0).project(camera);
+      line.style.transform = `translateY(${((1 - spot.y) / 2 * height).toFixed(1)}px)`;
+      line.style.opacity = fade.toFixed(2);
+      line.style.visibility = 'visible';
+    }
+  }
+
+  // 近いほうへ回るよう、360度の回り数をそろえる
+  function faceTo(az, el = START.el) {
+    spin.az = spin.el = 0;
+    goal.az = view.az + ((az - view.az) % 360 + 540) % 360 - 180;
+    goal.el = el;
+    showView(); wake();
+  }
+  function resetView() { faceTo(START.az, START.el); goal.zoom = 1; }
+  function zoomBy(factor) { goal.zoom = clamp(goal.zoom * factor, 0.7, 4); wake(); }
+  function turnBy(az, el) {
+    goal.az += az; goal.el = clamp(goal.el + el, -12, 70);
+    showView(); wake();
+  }
+
+  const pointers = new Map();
+  let pinch = 0, moved = 0, lastTap = { t: -1000, x: 0, y: 0 }, second = false, lastMove = 0;
+  canvas.addEventListener('pointerdown', (e) => {
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    canvas.setPointerCapture(e.pointerId);
+    pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    spin.az = spin.el = 0;
+    if (pointers.size === 1) {
+      moved = 0;
+      second = e.timeStamp - lastTap.t < 350 && Math.hypot(e.clientX - lastTap.x, e.clientY - lastTap.y) < 40;
+    } else moved = 99;
+    pinch = gap();
+    canvas.classList.add('grabbing');
+  });
+  canvas.addEventListener('pointermove', (e) => {
+    const p = pointers.get(e.pointerId);
+    if (!p) return;
+    const dx = e.clientX - p.x, dy = e.clientY - p.y;
+    p.x = e.clientX; p.y = e.clientY;
+    moved += Math.abs(dx) + Math.abs(dy);
+    if (pointers.size === 1) {
+      const rate = 200 / Math.max(320, Math.min(width, 700)) ;
+      const az = -dx * rate, el = dy * rate * 0.8;
+      turnBy(az, el);
+      const dt = clamp((e.timeStamp - lastMove) / 1000, 0.004, 0.1);
+      spin.az = lerp(spin.az, clamp(az / dt, -500, 500), 0.4);
+      spin.el = lerp(spin.el, clamp(el / dt, -200, 200), 0.4);
+      lastMove = e.timeStamp;
+    } else {
+      const now = gap();
+      if (pinch > 0 && now > 0) zoomBy(now / pinch);
+      pinch = now;
+      spin.az = spin.el = 0;
+    }
+  });
+  const release = (e) => {
+    if (!pointers.delete(e.pointerId)) return;
+    pinch = gap();
+    if (pointers.size) return;
+    canvas.classList.remove('grabbing');
+    if (e.timeStamp - lastMove > 80 || stillPlease.matches) spin.az = spin.el = 0;
+    if (e.type === 'pointerup' && moved < 8) {
+      if (second) resetView();
+      lastTap = { t: second ? -1000 : e.timeStamp, x: e.clientX, y: e.clientY };
+    }
+    showView(); wake();
+  };
+  canvas.addEventListener('pointerup', release);
+  canvas.addEventListener('pointercancel', release);
+  function gap() {
+    if (pointers.size < 2) return 0;
+    const [a, b] = [...pointers.values()];
+    return Math.hypot(a.x - b.x, a.y - b.y);
+  }
+  canvas.addEventListener('wheel', (e) => {
+    e.preventDefault();
+    const pixels = e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? 300 : 1);
+    zoomBy(Math.exp(-clamp(pixels, -240, 240) * (e.ctrlKey ? 0.01 : 0.0016)));
+  }, { passive: false });
+  canvas.addEventListener('keydown', (e) => {
+    const act = {
+      ArrowLeft: () => turnBy(-15, 0), ArrowRight: () => turnBy(15, 0),
+      ArrowUp: () => turnBy(0, 8), ArrowDown: () => turnBy(0, -8),
+      '+': () => zoomBy(1.2), ';': () => zoomBy(1.2), '=': () => zoomBy(1.2), '-': () => zoomBy(1 / 1.2), 0: resetView,
+    }[e.key];
+    if (act && !e.ctrlKey && !e.metaKey && !e.altKey) { e.preventDefault(); act(); }
+  });
+
+  /* ----- 描く ----- */
+  let asked = 0, last = 0, onScreen = true, dirty = true, frames = 0;
+  function wake() { dirty = true; if (!asked && onScreen && !document.hidden) asked = requestAnimationFrame(tick); }
+  function tick(time) {
+    asked = 0;
+    const dt = last ? Math.min(0.1, (time - last) / 1000) : 0;
+    last = time;
+    dirty = false;
+    const playing = !player.paused;
+    if (playing) fadeWeights(dt);
+    advance(playing ? dt * player.speed : 0);
+    const faceBusy = stepFace(dt);
+    applyFace();
+    applyPose();
+    const viewBusy = stepView(dt);
+    placeShadow();
+    renderer.render(scene, camera);
+    frames++;
+    if (playing || faceBusy || viewBusy || pointers.size || dirty) wake(); else last = 0;
+  }
+  const spotOnFloor = new THREE.Vector3();
+  function placeShadow() {
+    if (!bones.Hips) return;
+    bones.Hips.getWorldPosition(spotOnFloor);
+    // 跳んで足が床から離れると、影は小さくうすくなる
+    const feet = bones.LeftToes && bones.RightToes ? Math.min(lift('LeftToes'), lift('RightToes')) : 0;
+    const up = clamp(feet / 0.1, 0, 1);
+    shadow.position.set(spotOnFloor.x, 0.0004, spotOnFloor.z + 0.012);
+    shadow.scale.setScalar(1 - up * 0.35);
+    shadow.material.opacity = 0.45 * (1 - up * 0.55);
+  }
+  function lift(name) { return bones[name].matrixWorld.elements[13] - 0.02; }
+
+  new ResizeObserver(() => {
+    width = Math.max(1, stage.clientWidth); height = Math.max(1, stage.clientHeight);
+    renderer.setPixelRatio(Math.min(2, devicePixelRatio || 1));
+    renderer.setSize(width, height, false);
+    wake();
+  }).observe(stage);
+  document.addEventListener('visibilitychange', () => {
+    last = 0;
+    if (document.hidden) { cancelAnimationFrame(asked); asked = 0; } else wake();
+  });
+  new IntersectionObserver(([entry]) => { onScreen = entry.isIntersecting; last = 0; wake(); }).observe(stage);
+  canvas.addEventListener('webglcontextlost', (e) => {
+    e.preventDefault();
+    fail('表示が止まりました。ページを開きなおしてください。');
+  });
+  canvas.addEventListener('webglcontextrestored', () => { $('loading').hidden = true; wake(); });
+
+  /* ----- ボタンとつまみ ----- */
+  function makeButton(parent, label, onClick) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.textContent = label;
+    button.addEventListener('click', () => { onClick(button); wake(); });
+    parent.append(button);
+    return button;
+  }
+
+  const motionButtons = {};
+  for (const m of Object.values(motions)) {
+    motionButtons[m.name] = makeButton($('motions'), m.label, () => request(m.name));
+    motionButtons[m.name].dataset.motion = m.name;
+  }
+  function showMotion() {
+    for (const [name, button] of Object.entries(motionButtons)) {
+      button.setAttribute('aria-pressed', String(name === player.current));
+      button.classList.toggle('next', name === player.wanted);
+    }
+    // 立っているときに「立ちあがる」はできない
+    if (motionButtons.StandUp) motionButtons.StandUp.disabled = !['SitDown', 'SitIdle', 'StandUp'].includes(player.current);
+  }
+
+  function setPaused(paused) {
+    player.paused = paused;
+    $('playpause').classList.toggle('paused', paused);
+    $('playLabel').textContent = paused ? '動かす' : '止める';
+    last = 0;
+    wake();
+  }
+  $('playpause').addEventListener('click', () => setPaused(!player.paused));
+  $('playpause').hidden = false;
+
+  for (const button of $('speed').children) {
+    button.addEventListener('click', () => {
+      player.speed = Number(button.dataset.speed);
+      for (const b of $('speed').children) b.setAttribute('aria-pressed', String(b === button));
+    });
+  }
+
+  const viewButtons = [...$('views').children];
+  for (const button of viewButtons) button.addEventListener('click', () => faceTo(Number(button.dataset.view)));
+  function showView() {
+    for (const button of viewButtons) {
+      const off = Math.abs(((goal.az - button.dataset.view) % 360 + 540) % 360 - 180);
+      button.setAttribute('aria-pressed', String(off < 3));
+    }
+  }
+
+  // 表情：目と口もとの組、口の形の組で、それぞれ1つだけ選べる。もう一度押すと元の顔
+  function group(items) {
+    const refresh = () => { for (const it of items) it.button.setAttribute('aria-pressed', String(it.morphs.every((n) => face[n].goal === 1))); };
+    for (const it of items) {
+      it.button.addEventListener('click', () => {
+        const on = face[it.morphs[0]].goal !== 1;
+        for (const other of items) for (const n of other.morphs) face[n].goal = 0;
+        if (on) for (const n of it.morphs) face[n].goal = 1;
+        refresh(); wake();
+      });
+    }
+    refresh();
+  }
+  const known = (names) => names.every((n) => n in face);
+  const moods = [];
+  for (const f of FACES) {
+    if (!known(f.morphs)) continue;
+    const button = makeButton($('faces'), f.label, () => { if (f.once) blinkAt = 0; });
+    button.dataset.face = f.morphs[0];
+    if (!f.once) moods.push({ ...f, button });
+  }
+  group(moods);
+  const mouths = VOWELS.filter(([n]) => known([n])).map(([n, label]) => {
+    const button = makeButton($('mouth'), label, () => {});
+    button.dataset.face = n;
+    return { morphs: [n], button };
+  });
+  group(mouths);
+  $('mouth').hidden = !mouths.length;
+  $('faceSection').hidden = !mouths.length && !$('faces').children.length;
+
+  const sliders = [];
+  for (const p of POSES) {
+    if (!(p.arm ? bones[`${p.arm}UpperArm`] : p.parts.some(([n]) => bones[n]))) continue;
+    const row = document.createElement('div');
+    row.className = 'slider';
+    const label = document.createElement('label');
+    label.htmlFor = `pose-${p.id}`;
+    label.textContent = p.label;
+    const input = document.createElement('input');
+    Object.assign(input, { type: 'range', id: label.htmlFor, min: p.arm ? 0 : -100, max: 100, step: 1, value: 0 });
+    input.defaultValue = '0';
+    const show = () => {
+      const v = Number(input.value);
+      pose[p.id] = v / 100;
+      const at = p.arm ? v : 50 + v / 2;
+      input.style.setProperty('--from', `${Math.min(at, p.arm ? 0 : 50)}%`);
+      input.style.setProperty('--to', `${Math.max(at, p.arm ? 0 : 50)}%`);
+      input.setAttribute('aria-valuetext', v === 0 ? 'そのまま' : `${v}%`);
+      wake();
+    };
+    input.addEventListener('input', show);
+    row.append(label, input);
+    $('sliders').append(row);
+    sliders.push({ input, show });
+    show();
+  }
+  $('poseReset').addEventListener('click', () => { for (const s of sliders) { s.input.value = 0; s.show(); } });
+  $('poseSection').hidden = !sliders.length;
+
+  /* ----- はじめる ----- */
+  setPaused(player.paused);
+  const first = has('Idle') ? 'Idle' : Object.keys(motions)[0];
+  if (first) begin(first, true);
+  fadeWeights(0);
+  showView();
+  wake();
+
+  // 動作の確認用
+  window.viewer = { player, bones, face, pose, view, goal, motions, morphMeshes, mixer, framing, camera, get frames() { return frames; }, get asleep() { return !asked; } };
+}
+
+// 資料の足もとにある、筆でぬったような影
+function makeShadow(THREE) {
+  const paper = document.createElement('canvas');
+  paper.width = 512; paper.height = 384;
+  const g = paper.getContext('2d');
+  g.fillStyle = '#7d4d22';
+  g.beginPath();
+  for (let i = 0; i <= 120; i++) {
+    const a = i / 120 * Math.PI * 2;
+    const wobble = 1 + 0.022 * Math.sin(a * 5 + 1) + 0.016 * Math.sin(a * 11 + 2) + 0.01 * Math.sin(a * 23);
+    g.lineTo(256 + Math.cos(a) * 226 * wobble, 192 + Math.sin(a) * 164 * wobble);
+  }
+  g.fill();
+  const texture = new THREE.CanvasTexture(paper);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  const material = new THREE.MeshBasicMaterial({ map: texture, transparent: true, depthWrite: false });
+  const mesh = new THREE.Mesh(new THREE.PlaneGeometry(0.235, 0.17).rotateX(-Math.PI / 2), material);
+  mesh.renderOrder = -1;
+  return mesh;
+}
+
+load();
+</script>
+</body>
+</html>

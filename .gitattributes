@@ -1,0 +1,7 @@
+* text=auto
+*.glb binary
+*.fbx binary
+*.usdz binary
+*.png binary
+*.gif binary
+viewer/three/** linguist-vendored

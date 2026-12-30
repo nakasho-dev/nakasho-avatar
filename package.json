@@ -1,0 +1,15 @@
+{
+  "name": "nakasho-avatar",
+  "version": "1.0.0",
+  "private": true,
+  "description": "卒業帽のねずみ：動かせる3Dキャラクター",
+  "scripts": {
+    "start": "node viewer/serve.js",
+    "test": "node viewer/test.js"
+  },
+  "devDependencies": {
+    "@fontsource/zen-maru-gothic": "6.0.1",
+    "gltf-validator": "2.0.0-dev.3.10",
+    "playwright": "1.63.0"
+  }
+}

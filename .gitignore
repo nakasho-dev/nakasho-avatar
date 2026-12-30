@@ -1,0 +1,14 @@
+# 部品(npm install、pip install で入る)
+node_modules/
+venv/
+.venv/
+source/usd25/
+
+# プログラムが作る途中のファイル
+source/build/
+source/look/
+viewer/shots/
+__pycache__/
+
+.DS_Store
+Thumbs.db
