@@ -34,6 +34,9 @@ OS ごと:
 
 - アプリの大きさは、Android の APK(arm64 のみ)が約 39 MB、iOS の Release 版(実機向け、署名なし)が約 87 MB(zip にすると約 33 MB)です。Evergine が、ねずみには使わない物理計算などの部品も連れてくるためです。
 - Evergine は無料で、商用のアプリにも使えますが、オープンソースではありません。条件は NuGet のパッケージに入っている LICENSE.txt にあります。
+- Evergine を使ったアプリには、次の表示を入れる決まりがあります。このデモを元にしたアプリを配るときは、アプリの中の見える場所にも入れてください。
+  - "ねずみ MAUI uses Evergine©, property of Plain Concepts, S.L.U."
+  - "Evergine©, Copyright 2021 - 2026, Plain Concepts. All rights reserved."
 - 前は Web ビューの中の three.js で描いていました。APK は約 21 MB と小さめです。その版は [16019aa の demo/maui](https://github.com/nakasho-dev/nakasho-avatar/tree/16019aaad30f260a232d7aa9180e9ebe9d665020/demo/maui) にあります。
 
 ## 確かめたこと

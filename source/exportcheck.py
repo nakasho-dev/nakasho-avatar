@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
 """Re-read the exported files and compare them with rig.deform. usage: python exportcheck.py [glb usd fbx pic ...]  (no argument: all, two at a time)"""
 
 import sys, os

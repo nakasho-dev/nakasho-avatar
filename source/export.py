@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
 """Export the rigged mouse: ../models/graduate-mouse.glb and .fbx (three skinned meshes, one skeleton, every clip).
 usage: python export.py [glb] [fbx]     (no part named = both)"""
 
