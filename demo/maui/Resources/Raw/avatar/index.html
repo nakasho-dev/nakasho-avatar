@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<link rel="icon" href="data:,">
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #DFB97F; }
+  /* 指の動きはすべて自分で扱う。文字の選択や長押しのメニューは出さない */
+  canvas { display: block; width: 100%; height: 100%; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+</style>
+<script src="_framework/hybridwebview.js"></script>
+<script>
+  // 部品やモデルが読めないときも、WebGL が使えないときも C# に知らせる
+  addEventListener('error', (e) => window.HybridWebView.SendRawMessage(`error:${e.message || 'load'}`), true);
+</script>
+<!-- three.js 0.187.0, MIT License (three/LICENSE) -->
+<script type="importmap">
+  { "imports": { "three": "./three/three.module.js", "three/addons/": "./three/addons/" } }
+</script>
+<script type="module" src="avatar.js"></script>
+</head>
+<body>
+<canvas></canvas>
+</body>
+</html>

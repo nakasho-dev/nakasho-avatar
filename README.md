@@ -21,6 +21,8 @@
 
 動きと表情の名前、時間、Unity と Unreal Engine での材質は [docs/使い方.md](docs/使い方.md) にあります。
 
+Android と iOS のアプリで動かす見本は [demo/](demo/README.md) にあります。Kotlin、Swift、Compose Multiplatform、.NET MAUI の4つです。
+
 ## 画面で動かして見る
 
 [Node.js](https://nodejs.org/) を入れて、このフォルダで次を実行します。
@@ -37,6 +39,7 @@ npm start
 |---|---|
 | `models/` | できあがった3Dファイル |
 | `viewer/` | ブラウザーで動かして見るページ |
+| `demo/` | Android と iOS のアプリの見本 |
 | `source/` | モデルを作るプログラム。形、色、動きを変えたいときは [source/README.md](source/README.md) へ |
 | `docs/` | 使い方と、この説明の画像 |
 
