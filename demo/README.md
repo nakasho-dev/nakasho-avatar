@@ -8,7 +8,7 @@
 |---|---|---|---|
 | [android.kotlin](android.kotlin/README.md) | Kotlin、Jetpack Compose | Filament | GLB |
 | [ios.swift](ios.swift/README.md) | Swift、SwiftUI | RealityKit | USDZ |
-| [cmp](cmp/README.md) | Kotlin、Compose Multiplatform | Android は Filament、iOS は RealityKit | GLB と USDZ |
+| [cmp](cmp/README.md) | Kotlin、Compose Multiplatform | Filament(filament-kmp) | GLB |
 | [maui](maui/README.md) | C#、.NET MAUI | Evergine | GLB |
 
 対象は Android 12 以降と iOS 26 以降です。
@@ -32,7 +32,7 @@
 | フォルダ | ビルド | 画面で動かす |
 |---|---|---|
 | android.kotlin | した | Android 12 と 16 のエミュレーター |
-| cmp | した | Android 12 と 16 のエミュレーター、iOS 26.5 のシミュレーター |
+| cmp | した | Android 15 のエミュレーター、iOS 26.5 のシミュレーター |
 | maui | した | Android 16 のエミュレーター、iOS 26.5 のシミュレーター |
 | ios.swift | した | iOS 26.5 のシミュレーター |
 

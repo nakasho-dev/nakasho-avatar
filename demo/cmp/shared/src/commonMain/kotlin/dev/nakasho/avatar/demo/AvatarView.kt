@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -18,13 +19,18 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.IntSize
 import dev.nakasho.avatar.demo.resources.Res
+import io.github.erkko68.filament.ColorGrading
+import io.github.erkko68.filament.Engine
+import io.github.erkko68.filament.ToneMapper
+import io.github.erkko68.filament.View
 import io.github.erkko68.filament.compose.FilamentSceneView
 import io.github.erkko68.filament.compose.OnFrame
 import io.github.erkko68.filament.compose.rememberFilamentEngine
+import io.github.erkko68.filament.compose.rememberFilamentViewState
 import io.github.erkko68.filament.compose.scene.AntiAliasing
 import io.github.erkko68.filament.compose.scene.CameraState
-import io.github.erkko68.filament.compose.scene.ColorGrade
 import io.github.erkko68.filament.compose.scene.Direction
 import io.github.erkko68.filament.compose.scene.Dithering
 import io.github.erkko68.filament.compose.scene.GltfInstance
@@ -33,7 +39,6 @@ import io.github.erkko68.filament.compose.scene.Position
 import io.github.erkko68.filament.compose.scene.PostProcessing
 import io.github.erkko68.filament.compose.scene.Projection
 import io.github.erkko68.filament.compose.scene.Skybox
-import io.github.erkko68.filament.compose.scene.ToneMapping
 import io.github.erkko68.filament.compose.scene.Viewpoint
 import io.github.erkko68.filament.compose.scene.rememberCameraState
 import io.github.erkko68.filament.compose.scene.rememberGltfAsset
@@ -48,9 +53,9 @@ import io.github.erkko68.filament.Dithering as DitheringMode
 /** 背景の紙の色。 */
 val Paper = Color(0xFFDFB97F)
 
-/** 絵の色をそのまま出すため、トーンマッピングはしない。輪郭は MSAA でなめらかにする。 */
+/** 輪郭は MSAA でなめらかにする。色の変換は [FlatColors] で決める。 */
 private val FlatLook = PostProcessing(
-    colorGrade = ColorGrade(toneMapping = ToneMapping.Linear),
+    colorGrade = null,
     antiAliasing = AntiAliasing(msaaEnabled = true, fxaaEnabled = false),
     dithering = Dithering(DitheringMode.NONE),
 )
@@ -79,6 +84,8 @@ fun AvatarView(
         initialProjection = Projection.Perspective(fovDegrees = 22.0, near = 0.05, far = 20.0),
     )
     val orbit = remember(camera) { Orbit(camera) }
+    val viewState = rememberFilamentViewState()
+    var size by remember { mutableStateOf(IntSize.Zero) }
 
     val mixer = remember { MotionMixer() }
     var animator by remember { mutableStateOf<Animator?>(null) }
@@ -86,15 +93,21 @@ fun AvatarView(
     OnFrame { frame ->
         animator?.let {
             mixer.advance(it, frame.deltaSeconds, play, onFinished)
-            // 動きをつけた絵が画面に出るまで、少し待つ
-            if (mixer.frames >= 3) drawn = true
+            // GPU が遅れている間は、骨を動かしても絵は出ていない。
+            // 画面の中央に何が描けたかをときどき聞き、ねずみだと答えが来たら、隠すのをやめる
+            if (!drawn && mixer.frames % 10 == 1) {
+                viewState.pick(size.width / 2, size.height / 2) { if (it.renderable != 0) drawn = true }
+            }
         }
     }
 
     Box(
         modifier
             .semantics { contentDescription = "卒業帽のねずみ" }
-            .onSizeChanged { if (it.height > 0) orbit.resize(it.width.toFloat() / it.height) }
+            .onSizeChanged {
+                size = it
+                if (it.height > 0) orbit.resize(it.width.toFloat() / it.height)
+            }
             .pointerInput(orbit) {
                 detectTransformGestures { _, pan, zoom, _ ->
                     orbit.drag(pan.x.toDp().value, pan.y.toDp().value)
@@ -107,6 +120,7 @@ fun AvatarView(
             modifier = Modifier.fillMaxSize(),
             engine = engine,
             cameraState = camera,
+            viewState = viewState,
             postProcessing = FlatLook,
             // 骨で大きく動く(帽子投げ)と、元の外接箱を使うカリングで消えることがある
             frustumCullingEnabled = false,
@@ -122,11 +136,31 @@ fun AvatarView(
                 },
             )
         }
+        // 後片付けは書いた順の逆に進む。FilamentSceneView より後に置き、先に外す
+        viewState.view?.let { FlatColors(engine, it) }
         // 最初の絵ができるまで 3D の場所は黒いので、紙の色で隠す
         if (!drawn) {
             Box(Modifier.fillMaxSize().background(Paper), contentAlignment = Alignment.Center) {
                 Text(if (failed) "モデルを読みこめませんでした" else "読みこみ中")
             }
+        }
+    }
+}
+
+/**
+ * 絵の色をそのまま出すため、トーンマッピングはしない。
+ * filament-kmp の ColorGrade では表の細かさを変えられず、既定の 32 だと白が少し暗くなるので、自分で作る。
+ */
+@Composable
+private fun FlatColors(engine: Engine, view: View) {
+    DisposableEffect(engine, view) {
+        val grading = ToneMapper.Linear().use {
+            ColorGrading.Builder().toneMapper(it).dimensions(64).build(engine)
+        }
+        view.colorGrading = grading
+        onDispose {
+            view.colorGrading = null
+            engine.destroy(grading)
         }
     }
 }
