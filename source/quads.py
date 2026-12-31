@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
 """Clean, limb-following quads from the high-resolution form, then snapped back onto the exact form."""
 
 import os

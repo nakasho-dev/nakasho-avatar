@@ -73,7 +73,7 @@ npm start
 | もの | ライセンス |
 |---|---|
 | `viewer/three/`([three.js](https://threejs.org/) r187) | [MIT License](viewer/three/LICENSE)(three.js authors) |
-| `source/export.py`、`source/exportcheck.py`(Blender の機能を呼び出すプログラム) | [GPL-3.0-or-later](LICENSES/GPL-3.0-or-later.txt) |
+| `source/quads.py`、`source/uvmap.py`、`source/export.py`、`source/exportcheck.py`(Blender の機能を呼び出すプログラム) | [GPL-3.0-or-later](LICENSES/GPL-3.0-or-later.txt) |
 | `demo/` の `gradlew`、`gradlew.bat`、`gradle-wrapper.jar`([Gradle](https://gradle.org/)) | Apache License 2.0 |
 | Compose Multiplatform のデモがビルドのときに取りこむ [filament-kmp](https://github.com/Erkko68/filament-kmp)(このリポジトリには入っていません) | Apache License 2.0 |
 | MAUI のデモがビルドのときに取りこむ [Evergine](https://evergine.com/)(このリポジトリには入っていません) | Evergine の独自のライセンス。くわしくは [demo/maui](demo/maui/README.md) へ |

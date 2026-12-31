@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
 """Merge everything, cut charts, unwrap, pack into one atlas. Pure ink parts need no texture and stay out of it."""
 
 import os
