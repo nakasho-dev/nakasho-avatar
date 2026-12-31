@@ -33,7 +33,7 @@
 |---|---|---|
 | android.kotlin | した | Android 12 と 16 のエミュレーター |
 | cmp | Android はした。iOS は Kotlin の部分だけ | Android 12 と 16 のエミュレーター |
-| maui | Android はした。iOS は型検査だけ | Android 12 のエミュレーター |
+| maui | Android はした。iOS は型検査だけ | Android 12 と 16 のエミュレーター |
 | ios.swift | 型検査だけ | まだ |
 
 iOS のアプリは Mac と Xcode がないと作れないので、まだ一度も動かしていません。実機でもまだ試していません。くわしくは、それぞれの説明にあります。

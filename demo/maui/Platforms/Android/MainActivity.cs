@@ -16,7 +16,8 @@ public class MainActivity : MauiAppCompatActivity
         var bars = WindowCompat.GetInsetsController(Window!, Window!.DecorView)!;
         bars.AppearanceLightStatusBars = true;
         bars.AppearanceLightNavigationBars = true;
-        // Android 14 までは、下のバーの色を決めないと黒くなる。15 からは画面の色がそのまま見える
-        if (!OperatingSystem.IsAndroidVersionAtLeast(35)) Window.SetNavigationBarColor(Android.Graphics.Color.ParseColor("#DFB97F"));
+        // 下のバーも紙の色にする。Android 15 からは画面の色が透けて見えるので、重なる白い膜だけを止める
+        if (OperatingSystem.IsAndroidVersionAtLeast(35)) Window.NavigationBarContrastEnforced = false;
+        else Window.SetNavigationBarColor(Android.Graphics.Color.ParseColor("#DFB97F"));
     }
 }
