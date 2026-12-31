@@ -1,3 +1,6 @@
+using Microsoft.Maui.Controls;
+using Microsoft.Maui.Graphics;
+
 namespace AvatarDemo;
 
 // 画面。縦長では下に、横長では右にボタンを並べる
@@ -25,7 +28,7 @@ public class MainPage : ContentPage
             Children =
             {
                 new Label { Text = "卒業帽のねずみ", FontSize = 20, FontAttributes = FontAttributes.Bold, TextColor = Ink },
-                new Label { Text = "MAUI + three.js", FontSize = 13, TextColor = Ink },
+                new Label { Text = "MAUI + Evergine", FontSize = 13, TextColor = Ink },
             },
         };
         var stage = new Grid { RowDefinitions = [new(GridLength.Auto), new(GridLength.Star)] };

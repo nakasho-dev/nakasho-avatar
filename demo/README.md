@@ -1,6 +1,6 @@
 # デモアプリ
 
-[卒業帽のねずみ](../README.md)を、自分のアプリの中で動かすための見本です。5つとも同じ画面で、ボタンで動きを選び、指でねずみを回せます。
+[卒業帽のねずみ](../README.md)を、自分のアプリの中で動かすための見本です。4つとも同じ画面で、ボタンで動きを選び、指でねずみを回せます。
 
 <img src="../docs/demo.png" width="692" alt="デモの画面。縦長では上にねずみ、下に12個のボタン。横長では左にねずみ、右にボタン">
 
@@ -9,8 +9,7 @@
 | [android.kotlin](android.kotlin/README.md) | Kotlin、Jetpack Compose | Filament | GLB |
 | [ios.swift](ios.swift/README.md) | Swift、SwiftUI | RealityKit | USDZ |
 | [cmp](cmp/README.md) | Kotlin、Compose Multiplatform | Android は Filament、iOS は RealityKit | GLB と USDZ |
-| [maui](maui/README.md) | C#、.NET MAUI | HybridWebView の中の three.js | GLB |
-| [maui.evergine](maui.evergine/README.md) | C#、.NET MAUI | Evergine(Web ビューなし) | GLB |
+| [maui](maui/README.md) | C#、.NET MAUI | Evergine | GLB |
 
 対象は Android 12 以降と iOS 26 以降です。
 
@@ -25,7 +24,7 @@
 
 ## フォルダの約束
 
-- モデルは [`models/`](../models)、three.js は [`viewer/three/`](../viewer/three) にあるものを、ビルドのときに取りこみます。デモのフォルダだけを別の場所に移すと、ビルドできません。
+- モデルは [`models/`](../models) にあるものを、ビルドのときに取りこみます。デモのフォルダだけを別の場所に移すと、ビルドできません。
 - [`common/shadow.glb`](common) は、足もとの影です。
 
 ## 確かめたこと
@@ -34,8 +33,7 @@
 |---|---|---|
 | android.kotlin | した | Android 12 と 16 のエミュレーター |
 | cmp | した | Android 12 と 16 のエミュレーター、iOS 26.5 のシミュレーター |
-| maui | した(iOS は Xcode の版の確認を外して) | Android 12 と 16 のエミュレーター、iOS 26.5 のシミュレーター |
-| maui.evergine | した | Android 16 のエミュレーター、iOS 26.5 のシミュレーター |
+| maui | した | Android 16 のエミュレーター、iOS 26.5 のシミュレーター |
 | ios.swift | した | iOS 26.5 のシミュレーター |
 
 iOS は Xcode 27.3 と iPhone 17 Pro のシミュレーターで、デバッグ版を試しました。実機ではまだ試していません。くわしくは、それぞれの説明にあります。

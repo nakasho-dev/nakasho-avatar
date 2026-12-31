@@ -13,6 +13,7 @@
     <SingleProject>true</SingleProject>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
+    <EvergineVersion>2026.11.12.682</EvergineVersion>
 
     <ApplicationTitle>ねずみ MAUI</ApplicationTitle>
     <ApplicationId>dev.nakasho.avatar.maui</ApplicationId>
@@ -22,6 +23,21 @@
 
   <ItemGroup>
     <PackageReference Include="Microsoft.Maui.Controls" Version="$(MauiVersion)" />
+    <PackageReference Include="Evergine.Framework" Version="$(EvergineVersion)" />
+    <PackageReference Include="Evergine.Components" Version="$(EvergineVersion)" />
+    <PackageReference Include="Evergine.Common" Version="$(EvergineVersion)" />
+    <PackageReference Include="Evergine.Mathematics" Version="$(EvergineVersion)" />
+    <PackageReference Include="Evergine.Runtimes.GLB" Version="$(EvergineVersion)" />
+  </ItemGroup>
+
+  <ItemGroup Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'android'">
+    <PackageReference Include="Evergine.Android" Version="$(EvergineVersion)" />
+    <PackageReference Include="Evergine.Vulkan" Version="$(EvergineVersion)" />
+  </ItemGroup>
+
+  <ItemGroup Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'ios'">
+    <PackageReference Include="Evergine.iOS" Version="$(EvergineVersion)" />
+    <PackageReference Include="Evergine.Metal" Version="$(EvergineVersion)" />
   </ItemGroup>
 
   <ItemGroup>
@@ -34,10 +50,23 @@
   </ItemGroup>
 
   <ItemGroup>
-    <MauiAsset Include="Resources\Raw\**" LogicalName="%(RecursiveDir)%(Filename)%(Extension)" />
-    <!-- three.js とモデルは複製せず、リポジトリのものをアプリに入れる -->
-    <MauiAsset Include="..\..\viewer\three\**" LogicalName="avatar/three/%(RecursiveDir)%(Filename)%(Extension)" />
-    <MauiAsset Include="..\..\models\graduate-mouse.glb;..\common\shadow.glb" LogicalName="avatar/models/%(Filename)%(Extension)" />
+    <!-- MAUI の暗黙の using は Color や Effect が Evergine の名前とぶつかるので、使うファイルに書く -->
+    <Using Remove="Microsoft.Maui.Controls;Microsoft.Maui.Controls.Hosting;Microsoft.Maui.Controls.Xaml;Microsoft.Maui.Graphics" />
   </ItemGroup>
+
+  <ItemGroup>
+    <!-- モデルは複製せず、リポジトリのものをアプリに入れる -->
+    <MauiAsset Include="..\..\models\graduate-mouse.glb;..\common\shadow.glb" LogicalName="%(Filename)%(Extension)" />
+    <MauiAsset Include="Avatar\Shaders\*.spv;Avatar\Shaders\*.metal" LogicalName="%(Filename)%(Extension)" />
+  </ItemGroup>
+
+  <!-- Evergine の物理計算の部品は、Android や Windows など全 OS 向けのファイル（約 106 MB）を iOS のアプリに入れてしまう。
+       iOS で使う分はアプリ本体に組みこまれるので、入れない -->
+  <Target Name="RemoveUnusedRuntimes" BeforeTargets="_ComputeBundleResourceOutputPaths">
+    <ItemGroup>
+      <_BundleResourceWithLogicalName Remove="@(_BundleResourceWithLogicalName)"
+                                      Condition="$([System.String]::Copy('%(LogicalName)').StartsWith('runtimes/'))" />
+    </ItemGroup>
+  </Target>
 
 </Project>
