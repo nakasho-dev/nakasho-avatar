@@ -5,8 +5,9 @@
 
 ## 必要なもの
 
-- JDK 21、Android SDK Platform 37.2(Compose Multiplatform 1.13 は 37.1 以降が必要)、Android 12 以降の端末
-- iOS 用: Apple シリコンの Mac と Xcode 26 以降、iOS 26 以降の iPhone、iPad、またはシミュレーター
+- Android 用: JDK 21、Android SDK Platform 37.2(Compose Multiplatform 1.13 は 37.1 以降が必要)、Android 12 以降の端末
+- iOS 用: Apple シリコンの Mac と Xcode 26 以降、JDK 21、iOS 26 以降の iPhone、iPad、またはシミュレーター。
+  Android SDK は要らない
 
 ## 開き方と動かし方
 
@@ -15,6 +16,11 @@
 - Android: このフォルダを Android Studio で開き、`androidApp` を動かす。または `./gradlew :androidApp:installDebug`
 - iOS: `iosApp/AvatarDemo.xcodeproj` を Xcode で開き、▶ を押す。Kotlin の部分は Xcode が自動でビルドする。
   実機では Signing & Capabilities の Team で自分のチームを選ぶ
+
+iOS でつまずきやすいところ:
+
+- Android Studio の中の JDK は、Xcode からは見えない。ターミナルで `/usr/libexec/java_home` が場所を答えれば大丈夫
+- 開いてすぐは `No such module 'Shared'` と出ることがある。1度ビルドすると消える
 
 テストは `./gradlew :shared:testAndroidHostTest` です。
 
@@ -50,5 +56,7 @@ RealityKit は Kotlin から呼べないので、Swift で作った表示を `Ma
   ボタン、ドラッグ、2回たたく操作は 12 だけ
 - iOS: Kotlin の部分のコンパイル(実機用とシミュレーター用)。Swift は、コンパイラーが書き出した
   ヘッダーと同じ宣言の仮の部品で型検査だけ
+- iOS: Xcode が呼ぶ Gradle の段取りは、Linux で Mac のふりをした `--dry-run` で、並びとできた部品の置き場所だけ。
+  Kotlin の部分は、Android SDK なしでもコンパイルできる
 
 Xcode でのビルド、iOS での表示と操作、Android の実機は、まだ確かめていません。
