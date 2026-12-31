@@ -32,7 +32,7 @@
 | フォルダ | ビルド | 画面で動かす |
 |---|---|---|
 | android.kotlin | した | Android 12 と 16 のエミュレーター |
-| cmp | した | Android 15 のエミュレーター、iOS 26.5 のシミュレーター |
+| cmp | した | Android 15 のエミュレーター、Pixel 8(Android 17)、iOS 26.5 のシミュレーター |
 | maui | した | Android 16 のエミュレーター、iOS 26.5 のシミュレーター |
 | ios.swift | した | iOS 26.5 のシミュレーター |
 
