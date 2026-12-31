@@ -16,6 +16,7 @@ internal sealed class EvergineRenderer : IDisposable
     private readonly EvergineView view;
     private readonly Func<GraphicsContext> createGraphics;
     private readonly PixelFormat colorFormat;
+    private readonly Action<SwapChain, uint, uint>? prepare;
     private readonly Stopwatch clock = new();
     // 画面を作り直しても使い回す。GPU ごと作り直すと、Evergine に残った古い物のせいでねずみが黒くなる
     private static GraphicsContext? graphics;
@@ -25,11 +26,14 @@ internal sealed class EvergineRenderer : IDisposable
     private bool ready;
     private bool failed;
 
-    public EvergineRenderer(EvergineView view, Func<GraphicsContext> createGraphics, PixelFormat colorFormat)
+    // prepare は、画面を作ったあとと大きさを変えたあとに、OS ごとの設定をするところ
+    public EvergineRenderer(EvergineView view, Func<GraphicsContext> createGraphics, PixelFormat colorFormat,
+        Action<SwapChain, uint, uint>? prepare = null)
     {
         this.view = view;
         this.createGraphics = createGraphics;
         this.colorFormat = colorFormat;
+        this.prepare = prepare;
         // 読み込みが終わるまでは別のスレッドが GPU を使うので、画面へは写さない
         Application.Ready += () => ready = true;
     }
@@ -50,6 +54,7 @@ internal sealed class EvergineRenderer : IDisposable
             // 大きさだけが変わったときも、これがないと Vulkan の画面は古い大きさのまま
             swapChain.RefreshSurfaceInfo(info);
             swapChain.ResizeSwapChain(width, height);
+            prepare?.Invoke(swapChain, width, height);
             var old = frameBuffer;
             frameBuffer = CreateFrameBuffer(width, height);
             display!.UpdateFrameBuffer(frameBuffer);
@@ -122,6 +127,7 @@ internal sealed class EvergineRenderer : IDisposable
             RefreshRate = 60,
         });
         swapChain.VerticalSync = true;
+        prepare?.Invoke(swapChain, width, height);
         frameBuffer = CreateFrameBuffer(width, height);
         display = new Display(surface, frameBuffer);
 
@@ -155,7 +161,10 @@ internal sealed class EvergineRenderer : IDisposable
         swapChain!.InitFrame();
         var commands = queue.CommandBuffer();
         commands.Begin();
-        commands.Blit(frameBuffer!.ColorTargets[0].ResolvedTexture, swapChain.GetCurrentFramebufferTexture());
+        var (drawn, screen) = (frameBuffer!.ColorTargets[0].ResolvedTexture, swapChain.GetCurrentFramebufferTexture());
+        // Metal では Blit を呼んでも何も写らない
+        if (graphics!.BackendType == GraphicsBackend.Metal) commands.CopyTextureDataTo(drawn, screen);
+        else commands.Blit(drawn, screen);
         commands.End();
         commands.Commit();
         queue.Submit();

@@ -1,3 +1,4 @@
+using CoreGraphics;
 using Evergine.Common.Graphics;
 using Evergine.iOS;
 using Evergine.Metal;
@@ -35,7 +36,7 @@ public class EvergineViewHandler() : ViewHandler<EvergineView, UIView>(ViewMappe
         var surface = (IOSSurface)windowsSystem!.CreateSurface();
         application.Container.RegisterInstance(windowsSystem);
         controller!.Gestures = new TouchGestures(application);
-        var drawing = renderer = new EvergineRenderer(VirtualView, () => new MTLGraphicsContext(), PixelFormat.B8G8R8A8_UNorm);
+        var drawing = renderer = new EvergineRenderer(VirtualView, () => new MTLGraphicsContext(), PixelFormat.B8G8R8A8_UNorm, Prepare);
 
         uint width = 0, height = 0;
         // コマは Evergine の画面の更新に合わせて呼ばれる
@@ -63,6 +64,14 @@ public class EvergineViewHandler() : ViewHandler<EvergineView, UIView>(ViewMappe
         renderer?.Dispose();
         windowsSystem?.Dispose();
         base.DisconnectHandler(platformView);
+    }
+
+    // Evergine が作る層は、絵を写しこめず、大きさも画素の数になっていない
+    private static void Prepare(SwapChain swapChain, uint width, uint height)
+    {
+        var layer = ((MTLSwapChain)swapChain).MetalLayer;
+        layer.FramebufferOnly = false;
+        layer.DrawableSize = new CGSize(width, height);
     }
 
     private void Pause(bool paused)

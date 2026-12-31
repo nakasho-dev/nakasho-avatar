@@ -60,4 +60,13 @@
     <MauiAsset Include="Avatar\Shaders\*.spv;Avatar\Shaders\*.metal" LogicalName="%(Filename)%(Extension)" />
   </ItemGroup>
 
+  <!-- Evergine の物理計算の部品は、Android や Windows など全 OS 向けのファイル（約 106 MB）を iOS のアプリに入れてしまう。
+       iOS で使う分はアプリ本体に組みこまれるので、入れない -->
+  <Target Name="RemoveUnusedRuntimes" BeforeTargets="_ComputeBundleResourceOutputPaths">
+    <ItemGroup>
+      <_BundleResourceWithLogicalName Remove="@(_BundleResourceWithLogicalName)"
+                                      Condition="$([System.String]::Copy('%(LogicalName)').StartsWith('runtimes/'))" />
+    </ItemGroup>
+  </Target>
+
 </Project>
