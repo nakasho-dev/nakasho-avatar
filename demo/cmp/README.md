@@ -58,5 +58,6 @@ RealityKit は Kotlin から呼べないので、Swift で作った表示を `Ma
   ヘッダーと同じ宣言の仮の部品で型検査だけ
 - iOS: Xcode が呼ぶ Gradle の段取りは、Linux で Mac のふりをした `--dry-run` で、並びとできた部品の置き場所だけ。
   Kotlin の部分は、Android SDK なしでもコンパイルできる
+- iOS: Xcode 27.3 でビルドし、iPhone 17 Pro(iOS 26.5)のシミュレーターで、表示、ボタン、ドラッグ、2本指の拡大、2回たたく操作、縦横の回転
 
-Xcode でのビルド、iOS での表示と操作、Android の実機は、まだ確かめていません。
+Android と iOS の実機は、まだ確かめていません。

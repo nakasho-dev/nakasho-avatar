@@ -118,10 +118,12 @@ private final class AvatarStage {
         var clips: [Motion: AnimationResource] = [:]
         for motion in Motion.allCases {
             // ファイルでは動きのあとも最後の姿勢が続く。少し長く切り、次の動きを待つ間に姿勢が戻るのを防ぐ。
+            // 最後の「立ちあがる」のあとは何もない。ファイルの終わりを越えると、始めの姿勢に戻ってしまう。
             let tail = motion.loops ? 0 : 0.1
+            let end = min(motion.startTime + motion.duration + tail, whole.definition.duration)
             let view = AnimationView(
                 source: whole.definition, name: motion.rawValue, fillMode: .forwards,
-                trimStart: motion.startTime, trimEnd: motion.startTime + motion.duration + tail)
+                trimStart: motion.startTime, trimEnd: end)
             let clip = try AnimationResource.generate(with: view)
             clips[motion] = motion.loops ? clip.repeat() : clip
         }
@@ -161,7 +163,8 @@ private final class AvatarStage {
     private static func makeShadow() -> Entity {
         var paint = UnlitMaterial(applyPostProcessToneMap: false)
         paint.color = .init(tint: shadow)
-        paint.blending = .transparent(opacity: 0.45)
+        // RealityKit は光の量(リニア)で重ねるので、ほかのデモと同じ 45% のままだと薄く見える。
+        paint.blending = .transparent(opacity: 0.58)
         let floor = Entity()
         // 角を丸めきった正方形(半径1の円)を、だ円に縮める。
         floor.components.set(
