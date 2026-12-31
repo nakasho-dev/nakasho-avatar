@@ -160,16 +160,21 @@ private class AvatarRenderer(private val surfaceView: SurfaceView) {
     private val engine = viewer.engine
 
     // 絵の色をそのまま出すため、トーンマッピングはしない
-    private val colorGrading = ToneMapper.Linear().let { toneMapper ->
-        ColorGrading.Builder()
+    private val colorGrading = run {
+        val toneMapper = ToneMapper.Linear()
+        val builder = ColorGrading.Builder()
             .toneMapper(toneMapper)
             .dimensions(64) // 既定の 32 だと白が少し暗くなる
-            .build(engine)
-            // Builder は Java の参照を持たない。build の前に GC に回収されると落ちる
-            .also { Reference.reachabilityFence(toneMapper) }
+        // build の途中で GC に回収されると落ちる。終わるまで手放さない(proguard-rules.pro も必要)
+        builder.build(engine).also {
+            Reference.reachabilityFence(toneMapper)
+            Reference.reachabilityFence(builder)
+        }
     }
-    private val skybox = Paper.convert(ColorSpaces.LinearSrgb).let {
-        Skybox.Builder().color(it.red, it.green, it.blue, 1f).build(engine)
+    private val skybox = run {
+        val color = Paper.convert(ColorSpaces.LinearSrgb)
+        val builder = Skybox.Builder().color(color.red, color.green, color.blue, 1f)
+        builder.build(engine).also { Reference.reachabilityFence(builder) }
     }
 
     // ModelViewer が持てるモデルは 1 つなので、影は別に読みこむ
@@ -179,6 +184,7 @@ private class AvatarRenderer(private val surfaceView: SurfaceView) {
 
     private val clips = mutableListOf<Clip>() // 先頭が最新
     private var lastFrameNanos = 0L
+    private var drawnFrames = 0
 
     init {
         viewer.autoPlayAnimations = false
@@ -217,7 +223,7 @@ private class AvatarRenderer(private val surfaceView: SurfaceView) {
         lastFrameNanos = 0L
     }
 
-    /** 1 コマ描く。読みこみが終わった絵を描けたら true。 */
+    /** 1 コマ描く。読みこみが終わった絵が画面に出たら true。 */
     fun draw(
         frameNanos: Long,
         play: MotionPlayer.Play,
@@ -230,7 +236,10 @@ private class AvatarRenderer(private val surfaceView: SurfaceView) {
         val loaded = viewer.progress >= 1f
         animate(if (loaded) seconds else 0f, play, onFinished)
         moveCamera(orbit)
-        return viewer.render(frameNanos) && loaded
+        // render は命令を積むだけ。GPU が遅れている間は false になるので、
+        // 何コマか描けたら最初の絵は画面に出ている(1 コマ目で隠すのをやめると黒く見える)
+        if (viewer.render(frameNanos) && loaded) drawnFrames++
+        return drawnFrames >= 3
     }
 
     /** どの瞬間に切り替えても飛ばないように、重みを少しずつ移して混ぜる。 */

@@ -5,7 +5,7 @@
 
 ## 必要なもの
 
-- JDK 21、Android SDK Platform 37.1(Compose Multiplatform 1.13 に必要)、Android 12 以降の端末
+- JDK 21、Android SDK Platform 37.2(Compose Multiplatform 1.13 は 37.1 以降が必要)、Android 12 以降の端末
 - iOS 用: Apple シリコンの Mac と Xcode 26 以降、iOS 26 以降の iPhone、iPad、またはシミュレーター
 
 ## 開き方と動かし方
@@ -38,6 +38,7 @@ RealityKit は Kotlin から呼べないので、Swift で作った表示を `Ma
 
 1. `Motion.kt` と 3 つの `AvatarView` を `shared` に入れ、`shared/build.gradle.kts` の依存を写す。
 2. Android: `androidApp/build.gradle.kts` の `copyModels` と `noCompress` を写す。
+   R8 で縮めるなら `proguard-rules.pro` の指定も写す。ないと、開くときに落ちることがある。
    `AndroidManifest.xml` の `configChanges` も写すと、回転しても動きが続く。
 3. iOS: `iosApp/AvatarDemo/` の `AvatarView.swift`、`Motion.swift`、`RealityKitAvatar.swift` と
    `models/graduate-mouse-all.usdz` をアプリに加え、`MainViewController(makeAvatar:)` に渡す。

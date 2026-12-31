@@ -11,7 +11,7 @@ kotlin {
     android {
         namespace = "dev.nakasho.avatar.demo.shared"
         // Compose Multiplatform 1.13 は 37.1 以上でないとビルドできない
-        compileSdk { version = release(37) { minorApiLevel = 1 } }
+        compileSdk { version = release(37) { minorApiLevel = 2 } }
         minSdk = 31
         compilerOptions { jvmTarget = JvmTarget.JVM_11 }
         withHostTest {}

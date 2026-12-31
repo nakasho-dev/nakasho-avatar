@@ -156,16 +156,21 @@ private class AvatarRenderer(private val surfaceView: SurfaceView) {
     private val engine = viewer.engine
 
     // 絵の色をそのまま出すため、トーンマッピングはしない
-    private val colorGrading = ToneMapper.Linear().let { toneMapper ->
-        ColorGrading.Builder()
+    private val colorGrading = run {
+        val toneMapper = ToneMapper.Linear()
+        val builder = ColorGrading.Builder()
             .toneMapper(toneMapper)
             .dimensions(64) // 既定の 32 だと白が少し暗くなる
-            .build(engine)
-            // Builder は Java の参照を持たない。build の前に GC に回収されると落ちる
-            .also { Reference.reachabilityFence(toneMapper) }
+        // build の途中で GC に回収されると落ちる。終わるまで手放さない(proguard-rules.pro も必要)
+        builder.build(engine).also {
+            Reference.reachabilityFence(toneMapper)
+            Reference.reachabilityFence(builder)
+        }
     }
-    private val skybox = Paper.convert(ColorSpaces.LinearSrgb).let {
-        Skybox.Builder().color(it.red, it.green, it.blue, 1f).build(engine)
+    private val skybox = run {
+        val color = Paper.convert(ColorSpaces.LinearSrgb)
+        val builder = Skybox.Builder().color(color.red, color.green, color.blue, 1f)
+        builder.build(engine).also { Reference.reachabilityFence(builder) }
     }
 
     // ModelViewer が持てるモデルは 1 つなので、影は別に読みこむ

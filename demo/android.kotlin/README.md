@@ -38,6 +38,7 @@ SDK の場所は環境変数 `ANDROID_HOME` か `local.properties` の `sdk.dir`
 2. `gradle/libs.versions.toml` にある Filament の 3 つのライブラリと Compose を追加する
 3. `graduate-mouse.glb` と `shadow.glb` を `assets/` に置く
 4. `AvatarView(player, orbit, modifier)` を置き、`player.request(Motion.Wave)` のように呼ぶ
+5. R8 で縮める(`isMinifyEnabled = true`)なら、`app/proguard-rules.pro` の指定も写す。ないと、開くときに落ちることがある
 
 `player` と `orbit` は `ViewModel` に持たせると、画面を回転しても保たれます。
 
