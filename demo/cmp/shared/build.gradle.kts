@@ -14,6 +14,7 @@ kotlin {
         compileSdk { version = release(37) { minorApiLevel = 2 } }
         minSdk = 31
         compilerOptions { jvmTarget = JvmTarget.JVM_11 }
+        androidResources { enable = true } // モデルを assets に入れるため
         withHostTest {}
     }
 
@@ -29,16 +30,43 @@ kotlin {
             implementation(libs.compose.runtime)
             implementation(libs.compose.foundation)
             implementation(libs.compose.material3)
+            implementation(libs.compose.resources)
             implementation(libs.compose.ui)
-        }
-        androidMain.dependencies {
-            implementation(libs.lifecycle.runtime.compose)
-            implementation(libs.filament)
+            implementation(libs.filament.compose)
             implementation(libs.filament.gltfio)
-            implementation(libs.filament.utils)
         }
         commonTest.dependencies {
             implementation(libs.kotlin.test)
         }
     }
+}
+
+/** モデルはこのフォルダに複製せず、ビルドのときにリポジトリから取りこむ。 */
+abstract class CopyModels : DefaultTask() {
+    @get:InputFiles
+    abstract val models: ConfigurableFileCollection
+
+    @get:OutputDirectory
+    abstract val outputDir: DirectoryProperty
+
+    @get:Inject
+    abstract val files: FileSystemOperations
+
+    @TaskAction
+    fun copy() {
+        files.sync {
+            from(models)
+            into(outputDir.dir("files")) // Res.readBytes で読めるのは files の中だけ
+        }
+    }
+}
+
+val copyModels = tasks.register<CopyModels>("copyModels") {
+    models.from("../../../models/graduate-mouse.glb", "../../common/shadow.glb")
+    outputDir = layout.buildDirectory.dir("models")
+}
+
+compose.resources {
+    packageOfResClass = "dev.nakasho.avatar.demo.resources"
+    customDirectory("commonMain", copyModels.flatMap { it.outputDir })
 }

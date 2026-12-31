@@ -6,13 +6,8 @@
 	objectVersion = 77;
 	objects = {
 
-/* Begin PBXBuildFile section */
-		F73756D97B70E550D330DA87 /* graduate-mouse-all.usdz in Resources */ = {isa = PBXBuildFile; fileRef = 4DC2C60DC7CA3A5EA4BD6DA3 /* graduate-mouse-all.usdz */; };
-/* End PBXBuildFile section */
-
 /* Begin PBXFileReference section */
 		26ABE69114D7C794ACAC040C /* AvatarDemo.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = AvatarDemo.app; sourceTree = BUILT_PRODUCTS_DIR; };
-		4DC2C60DC7CA3A5EA4BD6DA3 /* graduate-mouse-all.usdz */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = file.usdz; name = "graduate-mouse-all.usdz"; path = "../../../models/graduate-mouse-all.usdz"; sourceTree = SOURCE_ROOT; };
 		DBF15B121FCBE714AB1CF8E0 /* Info.plist */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
@@ -50,7 +45,6 @@
 			children = (
 				357CCCC038FC86843B08FB81 /* AvatarDemo */,
 				DBF15B121FCBE714AB1CF8E0 /* Info.plist */,
-				4DC2C60DC7CA3A5EA4BD6DA3 /* graduate-mouse-all.usdz */,
 				752F1965803B62D2ADA0F1B3 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -114,7 +108,6 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				F73756D97B70E550D330DA87 /* graduate-mouse-all.usdz in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

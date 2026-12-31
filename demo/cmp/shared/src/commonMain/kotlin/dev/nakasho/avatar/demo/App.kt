@@ -90,7 +90,7 @@ private fun Stage(player: MotionPlayer) {
     Column {
         Column(Modifier.padding(start = 16.dp, top = 8.dp)) {
             Text("卒業帽のねずみ", fontSize = 20.sp, fontWeight = FontWeight.Bold)
-            Text("Compose Multiplatform + $rendererName", fontSize = 13.sp)
+            Text("Compose Multiplatform + Filament", fontSize = 13.sp)
         }
         AvatarView(player.play, player::finished, Modifier.weight(1f).fillMaxWidth())
     }

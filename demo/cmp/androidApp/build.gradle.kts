@@ -21,7 +21,7 @@ android {
         release {
             isMinifyEnabled = true
             isShrinkResources = true
-            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))
         }
     }
 
@@ -29,40 +29,6 @@ android {
 
     // GLB は中の PNG がほとんどで、圧縮してもあまり縮まない
     androidResources { noCompress += "glb" }
-}
-
-/** モデルはこのフォルダに複製せず、ビルドのときにリポジトリから assets へ入れる。 */
-abstract class CopyModels : DefaultTask() {
-    @get:InputFile
-    abstract val model: RegularFileProperty
-
-    @get:InputFile
-    abstract val shadow: RegularFileProperty
-
-    @get:OutputDirectory
-    abstract val outputDir: DirectoryProperty
-
-    @get:Inject
-    abstract val files: FileSystemOperations
-
-    @TaskAction
-    fun copy() {
-        files.sync {
-            from(model, shadow)
-            into(outputDir)
-        }
-    }
-}
-
-val copyModels = tasks.register<CopyModels>("copyModels") {
-    model = layout.projectDirectory.file("../../../models/graduate-mouse.glb")
-    shadow = layout.projectDirectory.file("../../common/shadow.glb")
-}
-
-androidComponents {
-    onVariants { variant ->
-        variant.sources.assets?.addGeneratedSourceDirectory(copyModels, CopyModels::outputDir)
-    }
 }
 
 dependencies {

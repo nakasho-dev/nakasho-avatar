@@ -3,20 +3,18 @@ agp = "9.5.3"
 kotlin = "2.5.0"
 compose = "1.13.0"
 activity = "1.13.1"
-lifecycle = "2.11.0"
-filament = "1.82.0"
+filament-kmp = "0.12.1"
 
 [libraries]
 activity-compose = { module = "androidx.activity:activity-compose", version.ref = "activity" }
 compose-foundation = { module = "org.jetbrains.compose.foundation:foundation", version.ref = "compose" }
 compose-material3 = { module = "org.jetbrains.compose.material3:material3", version.ref = "compose" }
+compose-resources = { module = "org.jetbrains.compose.components:components-resources", version.ref = "compose" }
 compose-runtime = { module = "org.jetbrains.compose.runtime:runtime", version.ref = "compose" }
 compose-ui = { module = "org.jetbrains.compose.ui:ui", version.ref = "compose" }
-filament = { module = "com.google.android.filament:filament-android", version.ref = "filament" }
-filament-gltfio = { module = "com.google.android.filament:gltfio-android", version.ref = "filament" }
-filament-utils = { module = "com.google.android.filament:filament-utils-android", version.ref = "filament" }
+filament-compose = { module = "io.github.erkko68.filament:filament-compose", version.ref = "filament-kmp" }
+filament-gltfio = { module = "io.github.erkko68.filament:gltfio", version.ref = "filament-kmp" }
 kotlin-test = { module = "org.jetbrains.kotlin:kotlin-test", version.ref = "kotlin" }
-lifecycle-runtime-compose = { module = "org.jetbrains.androidx.lifecycle:lifecycle-runtime-compose", version.ref = "lifecycle" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }
