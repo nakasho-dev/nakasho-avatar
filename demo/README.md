@@ -33,7 +33,7 @@
 |---|---|---|
 | android.kotlin | した | Android 12 と 16 のエミュレーター |
 | cmp | した | Android 15 のエミュレーター、Pixel 8(Android 17)、iOS 26.5 のシミュレーター |
-| maui | した | Android 16 のエミュレーター、iOS 26.5 のシミュレーター |
+| maui | した | Android 16 のエミュレーター、Pixel 8(Android 17)、iOS 26.5 のシミュレーター |
 | ios.swift | した | iOS 26.5 のシミュレーター |
 
 iOS は Xcode 27.3 と iPhone 17 Pro のシミュレーターで、デバッグ版を試しました。実機ではまだ試していません。くわしくは、それぞれの説明にあります。

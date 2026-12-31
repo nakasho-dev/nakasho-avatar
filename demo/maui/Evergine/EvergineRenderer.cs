@@ -8,7 +8,7 @@ namespace AvatarDemo;
 
 // Android と iOS で共通の描画の準備と1コマの処理。画面の準備と呼ぶ間隔は各ハンドラーが持つ。
 // 画面の描画先にカメラが直接描くと Evergine の中で落ちる(Android で確認)ので、
-// いったん画面外の描画先(MSAA x4)に描いて、画面へ写す
+// いったん画面外の描画先に描いて、画面へ写す
 internal sealed class EvergineRenderer : IDisposable
 {
     private const PixelFormat DepthFormat = PixelFormat.D32_Float;
@@ -137,14 +137,25 @@ internal sealed class EvergineRenderer : IDisposable
         clock.Start();
     }
 
-    // 4倍の MSAA で描いて、1倍の絵にまとめる
+    // 輪郭をなめらかにするために細かく描き、写すときに1倍の絵にまとめる
     private FrameBuffer CreateFrameBuffer(uint width, uint height)
     {
+        // Android の実機では MSAA x4 が遅い（Pixel 8 で1コマ約 16 ミリ秒）ので、縦横2倍で描き、写すときに縮める
+        if (graphics!.BackendType != GraphicsBackend.Metal)
+        {
+            (width, height) = (width * 2, height * 2);
+            return Create(CreateTexture(DepthFormat, TextureFlags.DepthStencil, TextureSampleCount.None),
+                new FrameBufferAttachment(CreateTexture(colorFormat, TextureFlags.RenderTarget | TextureFlags.ShaderResource, TextureSampleCount.None), 0, 1));
+        }
+
+        // Metal は写すときに縮められないので、MSAA x4 にする
         var smooth = CreateTexture(colorFormat, TextureFlags.RenderTarget, TextureSampleCount.Count4);
         var resolved = CreateTexture(colorFormat, TextureFlags.RenderTarget | TextureFlags.ShaderResource, TextureSampleCount.None);
-        var depth = CreateTexture(DepthFormat, TextureFlags.DepthStencil, TextureSampleCount.Count4);
-        return graphics!.Factory.CreateFrameBuffer(
-            new FrameBufferAttachment(depth, 0, 1), [new FrameBufferAttachment(smooth, 0, 1, resolved, 0)], true);
+        return Create(CreateTexture(DepthFormat, TextureFlags.DepthStencil, TextureSampleCount.Count4),
+            new FrameBufferAttachment(smooth, 0, 1, resolved, 0));
+
+        FrameBuffer Create(Texture depth, FrameBufferAttachment color) =>
+            graphics!.Factory.CreateFrameBuffer(new FrameBufferAttachment(depth, 0, 1), [color], true);
 
         Texture CreateTexture(PixelFormat format, TextureFlags flags, TextureSampleCount samples)
         {
@@ -161,10 +172,10 @@ internal sealed class EvergineRenderer : IDisposable
         swapChain!.InitFrame();
         var commands = queue.CommandBuffer();
         commands.Begin();
-        var (drawn, screen) = (frameBuffer!.ColorTargets[0].ResolvedTexture, swapChain.GetCurrentFramebufferTexture());
+        var (drawn, screen) = (frameBuffer!.ColorTargets[0], swapChain.GetCurrentFramebufferTexture());
         // Metal では Blit を呼んでも何も写らない
-        if (graphics!.BackendType == GraphicsBackend.Metal) commands.CopyTextureDataTo(drawn, screen);
-        else commands.Blit(drawn, screen);
+        if (graphics!.BackendType == GraphicsBackend.Metal) commands.CopyTextureDataTo(drawn.ResolvedTexture, screen);
+        else commands.Blit(drawn.AttachmentTexture, screen);
         commands.End();
         commands.Commit();
         queue.Submit();

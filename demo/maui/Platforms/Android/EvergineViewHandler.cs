@@ -1,3 +1,6 @@
+using System.Diagnostics;
+using Android.Content;
+using Android.OS;
 using Android.Views;
 using Evergine.Android;
 using Evergine.Common.Graphics;
@@ -49,7 +52,11 @@ public class EvergineViewHandler() : ViewHandler<EvergineView, AndroidSurfaceVie
     private sealed class Screen(AndroidSurfaceView view, AndroidSurface surface, EvergineRenderer renderer, TouchGestures gestures)
         : Java.Lang.Object, ISurfaceHolderCallback, Choreographer.IFrameCallback, Android.Views.View.IOnTouchListener
     {
+        private const long FrameGoal = 14_000_000; // 1コマにかけてよい時間（ナノ秒）。60 分の1秒より少し短く
+
         private bool running;
+        // かかった時間を OS に伝えて、間に合う速さで CPU を動かしてもらう。ないと Pixel 8 で計算が3倍ほど遅い。使えない端末では null
+        private PerformanceHintManager.Session? hint;
 
         public void SurfaceCreated(ISurfaceHolder holder) { }
 
@@ -58,6 +65,8 @@ public class EvergineViewHandler() : ViewHandler<EvergineView, AndroidSurfaceVie
             renderer.SetSurface(surface, view.SurfaceInfo, (uint)width, (uint)height);
             if (running) return;
             running = true;
+            hint = (view.Context!.GetSystemService(Context.PerformanceHintService) as PerformanceHintManager)
+                ?.CreateHintSession([Android.OS.Process.MyTid()], FrameGoal);
             Choreographer.Instance!.PostFrameCallback(this);
         }
 
@@ -66,7 +75,9 @@ public class EvergineViewHandler() : ViewHandler<EvergineView, AndroidSurfaceVie
         public void DoFrame(long frameTimeNanos)
         {
             if (!running) return;
+            var start = Stopwatch.GetTimestamp();
             renderer.Frame();
+            hint?.ReportActualWorkDuration((long)Stopwatch.GetElapsedTime(start).TotalNanoseconds);
             Choreographer.Instance!.PostFrameCallback(this);
         }
 
@@ -104,6 +115,8 @@ public class EvergineViewHandler() : ViewHandler<EvergineView, AndroidSurfaceVie
         {
             running = false;
             Choreographer.Instance!.RemoveFrameCallback(this);
+            hint?.Close();
+            hint = null;
         }
     }
 }
